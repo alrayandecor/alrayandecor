@@ -1,3 +1,4 @@
+﻿export const runtime = 'edge';
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -17,19 +18,20 @@ export default function Dashboard() {
   })(); }, []);
   return (
     <>
-      <h2>ملخص</h2>
+      <h2>Ù…Ù„Ø®Øµ</h2>
       <div className="stats">
-        {[['منشورة', s?.pub], ['مسودات', s?.draft], ['مخفية', s?.hidden], ['طلبات جديدة', s?.qnew], ['كل الطلبات', s?.qall]].map(([l, n]) => (
-          <div className="card" key={l}><b>{n ?? '…'}</b>{l}</div>))}
+        {[['Ù…Ù†Ø´ÙˆØ±Ø©', s?.pub], ['Ù…Ø³ÙˆØ¯Ø§Øª', s?.draft], ['Ù…Ø®ÙÙŠØ©', s?.hidden], ['Ø·Ù„Ø¨Ø§Øª Ø¬Ø¯ÙŠØ¯Ø©', s?.qnew], ['ÙƒÙ„ Ø§Ù„Ø·Ù„Ø¨Ø§Øª', s?.qall]].map(([l, n]) => (
+          <div className="card" key={l}><b>{n ?? 'â€¦'}</b>{l}</div>))}
       </div>
       <div className="acts">
-        <Link className="btn" href="/admin/projects/edit">إضافة مشروع جديد</Link>
-        <Link className="btn light" href="/admin/projects">إدارة المشاريع</Link>
-        <Link className="btn light" href="/admin/media">إدارة الصور</Link>
-        <Link className="btn light" href="/admin/services">إدارة الخدمات</Link>
-        <Link className="btn light" href="/admin/quotes">طلبات العملاء</Link>
-        <Link className="btn light" href="/admin/settings">إعدادات الشركة</Link>
+        <Link className="btn" href="/admin/projects/edit">Ø¥Ø¶Ø§ÙØ© Ù…Ø´Ø±ÙˆØ¹ Ø¬Ø¯ÙŠØ¯</Link>
+        <Link className="btn light" href="/admin/projects">Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„Ù…Ø´Ø§Ø±ÙŠØ¹</Link>
+        <Link className="btn light" href="/admin/media">Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„ØµÙˆØ±</Link>
+        <Link className="btn light" href="/admin/services">Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„Ø®Ø¯Ù…Ø§Øª</Link>
+        <Link className="btn light" href="/admin/quotes">Ø·Ù„Ø¨Ø§Øª Ø§Ù„Ø¹Ù…Ù„Ø§Ø¡</Link>
+        <Link className="btn light" href="/admin/settings">Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª Ø§Ù„Ø´Ø±ÙƒØ©</Link>
       </div>
     </>
   );
 }
+
