@@ -1,0 +1,50 @@
+import servicesDefault from '@/config/services.data.json';
+import { createClient } from '@supabase/supabase-js';
+import { publicUrl, hasSupabase } from './supabase';
+
+// عميل للخادم بدون جلسة. يقرأ فقط ما تسمح به سياسات RLS للزوار (المنشور فقط).
+function server() {
+  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+    auth: { persistSession: false },
+    global: { fetch: (u, o) => fetch(u, { ...o, next: { revalidate: 30 } }) }
+  });
+}
+
+const fallbackServices = servicesDefault.map((s) => ({ id: null, slug: s.slug, sort_order: s.sort, title_ar: s.title_ar, title_en: s.title_en,
+  short_ar: s.short_ar, short_en: s.short_en, summary_ar: s.summary_ar, summary_en: s.summary_en, items_ar: s.items_ar, items_en: s.items_en, image: null }));
+
+export async function getServices() {
+  if (!hasSupabase) return { services: fallbackServices, ok: false };
+  try {
+    const { data, error } = await server().from('services').select('*').order('sort_order');
+    if (error || !data?.length) return { services: fallbackServices, ok: false };
+    return { services: data.map((s) => ({ ...s, image: publicUrl(s.image_path) })), ok: true };
+  } catch { return { services: fallbackServices, ok: false }; }
+}
+
+export async function getSettings() {
+  const empty = { hero: null, about: null, email: '', social: {}, texts: {} };
+  if (!hasSupabase) return empty;
+  try {
+    const { data } = await server().from('site_settings').select('*').eq('id', 1).maybeSingle();
+    if (!data) return empty;
+    return { hero: publicUrl(data.hero_image_path), about: publicUrl(data.about_image_path), email: data.email || '', social: data.social || {}, texts: data.texts || {} };
+  } catch { return empty; }
+}
+
+// كل المشاريع المنشورة مع صورها، مرتبة. الزائر لا يرى المسودات أو المخفي (RLS).
+export async function getPublishedProjects() {
+  if (!hasSupabase) return { projects: [], ok: false };
+  try {
+    const { data, error } = await server().from('projects')
+      .select('id, service_id, title_ar, title_en, desc_ar, desc_en, sort_order, created_at, project_images(id, path, thumb_path, alt_ar, alt_en, sort_order, is_cover)')
+      .eq('status', 'published').order('sort_order').order('created_at', { ascending: false });
+    if (error) return { projects: [], ok: false };
+    const projects = data.map((p) => ({
+      ...p,
+      images: [...p.project_images].sort((a, b) => (b.is_cover - a.is_cover) || a.sort_order - b.sort_order)
+        .map((i) => ({ id: i.id, src: publicUrl(i.path), thumb: publicUrl(i.thumb_path || i.path), alt_ar: i.alt_ar, alt_en: i.alt_en }))
+    })).filter((p) => p.images.length);
+    return { projects, ok: true };
+  } catch { return { projects: [], ok: false }; }
+}
