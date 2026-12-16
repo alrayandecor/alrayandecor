@@ -1,3 +1,5 @@
+export const runtime = 'edge';
+
 import { company } from '@/config/company';
 export default function robots() {
   const base = company.siteUrl.replace(/\/$/, '');

@@ -18,7 +18,9 @@ export async function getServices() {
   try {
     const { data, error } = await server().from('services').select('*').order('sort_order');
     if (error || !data?.length) return { services: fallbackServices, ok: false };
-    return { services: data.map((s) => ({ ...s, image: publicUrl(s.image_path) })), ok: true };
+    // نملأ القيم الناقصة حتى لا ينهار الموقع إن كان صف في قاعدة البيانات غير مكتمل
+    return { services: data.map((s) => ({ ...s, items_ar: s.items_ar || [], items_en: s.items_en || [], summary_ar: s.summary_ar || '', summary_en: s.summary_en || '',
+      short_ar: s.short_ar || s.title_ar || '', short_en: s.short_en || s.title_en || '', title_en: s.title_en || s.title_ar || '', image: publicUrl(s.image_path) })), ok: true };
   } catch { return { services: fallbackServices, ok: false }; }
 }
 

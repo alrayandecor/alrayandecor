@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "gen-seed": "node scripts/gen-seed.mjs"
+    "gen-seed": "node scripts/gen-seed.mjs",
+    "fix-edge": "node scripts/fix-edge.mjs",
+    "fix-edge:check": "node scripts/fix-edge.mjs --check",
+    "pages:build": "node scripts/fix-edge.mjs && npx @cloudflare/next-on-pages"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.4",

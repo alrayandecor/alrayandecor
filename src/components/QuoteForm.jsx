@@ -52,7 +52,7 @@ export default function QuoteForm({ services, lang, t, defaultService = '' }) {
         try { window.open(j.waUrl, '_blank', 'noopener'); } catch {}
         setV({ name: '', phone: '', city: '', service: defaultService, details: '', website: '' }); setFiles([]);
       } else {
-        setState({ s: 'err', msg: j.error || f.errServer }); // نُبقي بيانات النموذج كما هي
+        setState({ s: 'err', msg: j.error || f.errServer, debug: j.debug }); // نُبقي بيانات النموذج كما هي
       }
     } catch { setState({ s: 'err', msg: f.errNetwork }); }
   };
@@ -92,7 +92,7 @@ export default function QuoteForm({ services, lang, t, defaultService = '' }) {
       {files.length > 0 && <ul className="files">{files.map((file, i) => (
         <li key={i}><span>{file.name}</span><button type="button" onClick={() => setFiles(files.filter((_, j) => j !== i))}>{f.remove}</button></li>))}</ul>}
       <input className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" name="website" value={v.website} onChange={set('website')} />
-      {state.s === 'err' && <div className="alert bad" role="alert">{state.msg}</div>}
+      {state.s === 'err' && <div className="alert bad" role="alert">{state.msg}{state.debug && <small dir="ltr" style={{ display: 'block', marginTop: 8, opacity: .85 }}>[dev] {state.debug}</small>}</div>}
       <button className="btn" type="submit" disabled={state.s === 'sending'} style={{ width: '100%', marginTop: 12 }}>
         {state.s === 'sending' ? f.sending : f.send}
       </button>

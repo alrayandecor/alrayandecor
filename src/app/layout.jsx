@@ -1,3 +1,5 @@
+export const runtime = 'edge';
+
 import './globals.css';
 import { getLang } from '@/lib/lang';
 import { messages } from '@/lib/messages';

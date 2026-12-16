@@ -1,3 +1,5 @@
+export const runtime = 'edge';
+
 import Link from 'next/link';
 import { company } from '@/config/company';
 import { getLang } from '@/lib/lang';
@@ -23,13 +25,16 @@ export default async function Home() {
     <>
       <section id="home" className="hero">
         {settings.hero && <img className="bg" src={settings.hero} alt="" />}
-        <div className="wrap">
-          <h1>{en ? company.nameEn : company.nameAr}</h1>
-          <p>{tag}</p>
-          <div className="row">
-            <a className="btn" href="#gallery">{t.viewWork}</a>
-            <a className="btn ghost" href="#contact">{t.contactUs}</a>
+        <div className="wrap herogrid">
+          <div>
+            <h1>{en ? company.nameEn : company.nameAr}</h1>
+            <p>{tag}</p>
+            <div className="row">
+              <a className="btn" href="#gallery">{t.viewWork}</a>
+              <a className="btn ghost" href="#contact">{t.contactUs}</a>
+            </div>
           </div>
+          <img className="herologo" src={company.logoPath} alt={en ? company.nameEn : company.nameAr} />
         </div>
         {!settings.hero && <span className="badge">{t.illustrative}</span>}
       </section>

@@ -1,3 +1,5 @@
+export const runtime = 'edge';
+
 import { company } from '@/config/company';
 import servicesData from '@/config/services.data.json';
 export default function sitemap() {

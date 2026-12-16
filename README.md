@@ -64,3 +64,19 @@ npm run dev                  # http://localhost:3000   واللوحة: /admin
 - Supabase المجاني: سعة قاعدة بيانات وتخزين وعرض نطاق محدودة، وقد يُوقَف المشروع بعد فترة خمول. تجاوز الحد يوقف الرفع أو يتطلب ترقية.
 - Vercel Hobby مخصص للاستخدام غير التجاري حسب شروطه؛ موقع شركة يحتاج غالبًا خطة Pro. تحققي قبل الإطلاق.
 - الصور تُضغط في المتصفح إلى WebP (1600px + مصغّرة 600px) لتوفير المساحة.
+
+## 9) النشر على Cloudflare Pages (بدل Vercel)
+المشروع جاهز لـ `@cloudflare/next-on-pages`. سكريبت `scripts/fix-edge.mjs` يرتّب ملفات الصفحات تلقائيًا:
+ملفات `'use client'` يضع التوجيه في أول سطر ويحذف أي `runtime` منها (Next.js يمنعه فيها)، وملفات الخادم (page/layout/route/sitemap/robots) تحصل على `export const runtime = 'edge';`.
+```bash
+npm run fix-edge:check   # فحص فقط (يعطي exit 1 إن وُجد ملف يحتاج إصلاحًا)
+npm run fix-edge         # إصلاح
+npm run pages:build      # إصلاح + بناء Cloudflare
+```
+إعدادات المشروع في Cloudflare Pages:
+- **Build command:** `node scripts/fix-edge.mjs && npx @cloudflare/next-on-pages`
+- **Build output directory:** `.vercel/output/static`
+- **Environment variables** (Production وPreview): `NEXT_PUBLIC_SUPABASE_URL` و`NEXT_PUBLIC_SUPABASE_ANON_KEY` و`NEXT_PUBLIC_SITE_URL` (تحتاج أن تكون موجودة وقت **البناء**)، و`SUPABASE_SERVICE_ROLE_KEY` كـ **Secret**.
+- **Settings > Functions > Compatibility flags:** أضيفي `nodejs_compat` (Production وPreview).
+- تحديد المحاولات في `/api/quote` محفوظ في ذاكرة كل نسخة تشغيل (Isolate) وبالتالي ضعيف على Cloudflare؛ للحماية الأقوى فعّلي Cloudflare Turnstile أو Rate Limiting Rules من لوحة Cloudflare.
+- أي ملف صفحة جديد تضيفينه لاحقًا: شغّلي `npm run fix-edge` قبل الرفع.

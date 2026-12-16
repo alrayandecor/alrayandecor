@@ -1,3 +1,5 @@
+export const runtime = 'edge';
+
 import { company } from '@/config/company';
 import { getLang } from '@/lib/lang';
 import { messages } from '@/lib/messages';
