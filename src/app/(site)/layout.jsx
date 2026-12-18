@@ -15,7 +15,10 @@ export async function generateMetadata() {
     title: { default: s.title, template: `%s | ${lang === 'en' ? company.nameEn : company.nameAr}` },
     description: s.description, keywords: s.keywords,
     alternates: { canonical: '/' },
-    openGraph: { title: s.title, description: s.description, type: 'website', locale: lang === 'en' ? 'en_US' : 'ar_SA', images: [company.logoPath], siteName: company.nameEn }
+    openGraph: { title: s.title, description: s.description, type: 'website', locale: lang === 'en' ? 'en_US' : 'ar_SA', images: [company.logoPath], siteName: company.nameEn },
+    twitter: { card: 'summary_large_image', title: s.title, description: s.description, images: [company.logoPath] },
+    icons: { icon: [{ url: '/icon.png', type: 'image/png' }, { url: '/favicon.ico' }], apple: '/apple-icon.png' },
+    appleWebApp: { capable: true, title: 'الريان', statusBarStyle: 'default' }
   };
 }
 
@@ -27,7 +30,10 @@ export default async function SiteLayout({ children }) {
     '@context': 'https://schema.org', '@type': 'HomeAndConstructionBusiness',
     name: company.nameEn, alternateName: company.nameAr, url: company.siteUrl, telephone: company.phoneIntl,
     logo: `${company.siteUrl}${company.logoPath}`, image: `${company.siteUrl}${company.logoPath}`,
-    address: { '@type': 'PostalAddress', addressLocality: company.city.en, addressCountry: 'SA' }
+    address: { '@type': 'PostalAddress', addressLocality: company.city.en, addressCountry: 'SA' },
+    areaServed: [{ '@type': 'City', name: company.city.en }, { '@type': 'Country', name: 'Saudi Arabia' }],
+    knowsLanguage: ['ar', 'en'],
+    hasOfferCatalog: { '@type': 'OfferCatalog', name: company.nameEn, itemListElement: services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.title_en, url: `${company.siteUrl}/services/${s.slug}` } })) }
   };
   return (
     <>

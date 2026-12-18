@@ -15,8 +15,10 @@ export async function generateMetadata({ params }) {
   const lang = getLang(); const { services } = await getServices();
   const s = services.find((x) => x.slug === params.slug);
   if (!s) return {};
-  const title = lang === 'en' ? s.title_en : s.title_ar;
-  const description = lang === 'en' ? s.summary_en : s.summary_ar;
+  const en = lang === 'en';
+  const name = en ? s.title_en : s.title_ar;
+  const title = en ? `${name} in Madinah` : `${name} في المدينة المنورة`;
+  const description = en ? `${name} in Madinah by AL RAYAN Furniture & Decor. ${s.summary_en} Request your quote.` : `${name} في المدينة المنورة من الريان للأثاث والديكور. ${s.summary_ar} اطلب عرض سعرك الآن.`;
   return { title, description, alternates: { canonical: `/services/${s.slug}` }, openGraph: { title, description, images: [company.logoPath] } };
 }
 

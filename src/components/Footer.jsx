@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { company } from '@/config/company';
-const keys = ['home', 'about', 'services', 'gallery', 'why', 'contact', 'quote'];
+const keys = ['home', 'about', 'services', 'gallery', 'why', 'maintenance', 'contact', 'quote'];
+const href = (k) => (k === 'maintenance' ? '/maintenance' : `/#${k}`);
 export default function Footer({ lang, t, services, social, email }) {
   const socials = Object.entries(social || {}).filter(([, v]) => v);
   const mail = email || company.email;
@@ -13,7 +14,7 @@ export default function Footer({ lang, t, services, social, email }) {
             <h4>{company.nameAr}</h4><div>{company.nameEn}</div>
             <p>{t.footerDesc}</p>
           </div>
-          <div><h4>{t.quickLinks}</h4>{keys.map((k) => <a key={k} href={`/#${k}`}>{t.nav[k]}</a>)}</div>
+          <div><h4>{t.quickLinks}</h4>{keys.map((k) => <a key={k} href={href(k)}>{t.nav[k]}</a>)}</div>
           <div><h4>{t.servicesLinks}</h4>{services.map((s) => <Link key={s.slug} href={`/services/${s.slug}`}>{lang === 'en' ? s.title_en : s.title_ar}</Link>)}</div>
           <div><h4>{t.contactCol}</h4>
             <a href={company.telUrl} dir="ltr" style={{ textAlign: 'start' }}>{company.phoneLocal}</a>

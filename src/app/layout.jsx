@@ -4,11 +4,13 @@ import './globals.css';
 import { getLang } from '@/lib/lang';
 import { messages } from '@/lib/messages';
 
+export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#2E1B0E' };
+
 export default function RootLayout({ children }) {
   const lang = getLang();
   return (
-    <html lang={lang} dir={messages[lang].dir}>
-      <head><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" /></head>
+    <html lang={lang} dir={messages[lang].dir} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} /></head>
       <body>{children}</body>
     </html>
   );

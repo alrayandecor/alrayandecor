@@ -1,4 +1,5 @@
 import servicesDefault from '@/config/services.data.json';
+import plansDefault from '@/config/plans.data.json';
 import { createClient } from '@supabase/supabase-js';
 import { publicUrl, hasSupabase } from './supabase';
 
@@ -49,4 +50,25 @@ export async function getPublishedProjects() {
     })).filter((p) => p.images.length);
     return { projects, ok: true };
   } catch { return { projects: [], ok: false }; }
+}
+
+const fallbackPlans = plansDefault.map((p, i) => ({ id: `default-${i}`, sort_order: p.sort, name_ar: p.name_ar, name_en: p.name_en, audience_ar: p.audience_ar,
+  audience_en: p.audience_en, features_ar: p.features_ar, features_en: p.features_en, highlight: p.highlight }));
+
+export async function getPlans() {
+  if (!hasSupabase) return fallbackPlans;
+  try {
+    const { data, error } = await server().from('maintenance_plans').select('*').eq('published', true).order('sort_order');
+    if (error || !Array.isArray(data) || !data.length) return fallbackPlans;
+    return data.map((p) => ({ ...p, features_ar: p.features_ar || [], features_en: p.features_en || [] }));
+  } catch { return fallbackPlans; }
+}
+
+// آراء حقيقية فقط من لوحة التحكم. لا توجد آراء افتراضية أو مختلقة.
+export async function getTestimonials() {
+  if (!hasSupabase) return [];
+  try {
+    const { data, error } = await server().from('testimonials').select('*').eq('status', 'published').order('sort_order').order('created_at', { ascending: false });
+    return error || !Array.isArray(data) ? [] : data;
+  } catch { return []; }
 }

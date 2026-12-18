@@ -7,7 +7,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { supabase, hasSupabase } from '@/lib/supabase';
 
 const nav = [['/admin', 'الرئيسية'], ['/admin/projects/edit', 'إضافة مشروع جديد'], ['/admin/projects', 'إدارة المشاريع'], ['/admin/media', 'إدارة الصور'],
-  ['/admin/services', 'إدارة الخدمات'], ['/admin/quotes', 'طلبات العملاء'], ['/admin/settings', 'إعدادات الشركة']];
+  ['/admin/services', 'إدارة الخدمات'], ['/admin/content', 'الآراء والباقات'], ['/admin/quotes', 'طلبات العملاء'], ['/admin/settings', 'إعدادات الشركة']];
 
 export default function AdminLayout({ children }) {
   const path = usePathname(); const router = useRouter();

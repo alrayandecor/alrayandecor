@@ -1,0 +1,44 @@
+[
+ {
+  "sort": 1,
+  "name_ar": "باقة الضمان الأساسي",
+  "name_en": "Basic Warranty Plan",
+  "audience_ar": "للمنازل",
+  "audience_en": "For homes",
+  "highlight": false,
+  "features_ar": [
+   "ضمان على جودة التنفيذ والتركيب وفق شروط العقد",
+   "معالجة عيوب التصنيع والتركيب",
+   "تواصل مباشر وسريع عبر واتساب",
+   "مدة التغطية وتفاصيلها تُحدَّد في العقد"
+  ],
+  "features_en": [
+   "Warranty on workmanship and installation per the contract terms",
+   "Fixing of manufacturing and installation defects",
+   "Direct, quick contact via WhatsApp",
+   "Coverage period and details are set in the contract"
+  ]
+ },
+ {
+  "sort": 2,
+  "name_ar": "باقة الصيانة السنوية الشاملة",
+  "name_en": "Comprehensive Annual Maintenance Plan",
+  "audience_ar": "للمنازل والفنادق والشركات",
+  "audience_en": "For homes, hotels and companies",
+  "highlight": true,
+  "features_ar": [
+   "زيارات صيانة دورية مجدولة على مدار السنة",
+   "فحص الأخشاب والمفصلات والأدراج والأبواب والتشطيبات",
+   "ضبط ومعالجة الأعطال الشائعة في المطابخ والأبواب والأثاث",
+   "أولوية في المتابعة لعملاء العقود",
+   "عدد الزيارات والأسعار تُحدَّد في العقد"
+  ],
+  "features_en": [
+   "Scheduled periodic maintenance visits throughout the year",
+   "Inspection of wood, hinges, drawers, doors and finishes",
+   "Adjustment and repair of common issues in kitchens, doors and furniture",
+   "Follow-up priority for contract clients",
+   "Number of visits and pricing are set in the contract"
+  ]
+ }
+]

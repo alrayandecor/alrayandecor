@@ -145,3 +145,36 @@ create policy "media admin delete" on storage.objects for delete using (bucket_i
 create policy "quote files admin read" on storage.objects for select using (bucket_id = 'quote-files' and is_admin());
 create policy "quote files admin delete" on storage.objects for delete using (bucket_id = 'quote-files' and is_admin());
 -- bucket الوسائط عام للقراءة (روابط ثابتة)، أما quote-files فخاص ولا يُقرأ إلا بواسطة الإدارة.
+
+-- ===== تحديث 002: الآراء وباقات الصيانة وحقل الخدمة الأخرى =====
+alter table quotes add column if not exists service_other text not null default '';
+
+create table if not exists testimonials (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  subtitle_ar text not null default '', subtitle_en text not null default '',
+  text_ar text not null default '', text_en text not null default '',
+  status text not null default 'published' check (status in ('published','hidden')),
+  sort_order int not null default 0,
+  created_at timestamptz not null default now()
+);
+alter table testimonials enable row level security;
+drop policy if exists "testimonials public read" on testimonials;
+create policy "testimonials public read" on testimonials for select using (status = 'published' or is_admin());
+drop policy if exists "testimonials admin write" on testimonials;
+create policy "testimonials admin write" on testimonials for all using (is_admin()) with check (is_admin());
+
+create table if not exists maintenance_plans (
+  id uuid primary key default gen_random_uuid(),
+  sort_order int not null default 0,
+  name_ar text not null, name_en text not null default '',
+  audience_ar text not null default '', audience_en text not null default '',
+  features_ar text[] not null default '{}', features_en text[] not null default '{}',
+  highlight boolean not null default false,
+  published boolean not null default true
+);
+alter table maintenance_plans enable row level security;
+drop policy if exists "plans public read" on maintenance_plans;
+create policy "plans public read" on maintenance_plans for select using (published or is_admin());
+drop policy if exists "plans admin write" on maintenance_plans;
+create policy "plans admin write" on maintenance_plans for all using (is_admin()) with check (is_admin());
