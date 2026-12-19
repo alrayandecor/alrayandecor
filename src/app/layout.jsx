@@ -10,7 +10,7 @@ export default function RootLayout({ children }) {
   const lang = getLang();
   return (
     <html lang={lang} dir={messages[lang].dir} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} /></head>
+      <head><script dangerouslySetInnerHTML={{ __html: "(function(){var d=document.documentElement;d.classList.add('js');try{d.dataset.theme=localStorage.getItem('theme')==='dark'?'dark':'light'}catch(e){d.dataset.theme='light'}})()" }} /></head>
       <body>{children}</body>
     </html>
   );

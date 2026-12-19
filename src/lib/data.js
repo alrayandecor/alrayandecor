@@ -15,14 +15,16 @@ const fallbackServices = servicesDefault.map((s) => ({ id: null, slug: s.slug, s
   short_ar: s.short_ar, short_en: s.short_en, summary_ar: s.summary_ar, summary_en: s.summary_en, items_ar: s.items_ar, items_en: s.items_en, image: null }));
 
 export async function getServices() {
-  if (!hasSupabase) return { services: fallbackServices, ok: false };
+  if (!hasSupabase) return { services: fallbackServices, all: fallbackServices, ok: false };
   try {
     const { data, error } = await server().from('services').select('*').order('sort_order');
-    if (error || !data?.length) return { services: fallbackServices, ok: false };
+    if (error || !Array.isArray(data) || !data.length) return { services: fallbackServices, all: fallbackServices, ok: false };
     // نملأ القيم الناقصة حتى لا ينهار الموقع إن كان صف في قاعدة البيانات غير مكتمل
-    return { services: data.map((s) => ({ ...s, items_ar: s.items_ar || [], items_en: s.items_en || [], summary_ar: s.summary_ar || '', summary_en: s.summary_en || '',
-      short_ar: s.short_ar || s.title_ar || '', short_en: s.short_en || s.title_en || '', title_en: s.title_en || s.title_ar || '', image: publicUrl(s.image_path) })), ok: true };
-  } catch { return { services: fallbackServices, ok: false }; }
+    const all = data.map((s) => ({ ...s, items_ar: s.items_ar || [], items_en: s.items_en || [], summary_ar: s.summary_ar || '', summary_en: s.summary_en || '',
+      short_ar: s.short_ar || s.title_ar || '', short_en: s.short_en || s.title_en || '', title_en: s.title_en || s.title_ar || '', is_other: !!s.is_other, image: publicUrl(s.image_path) }));
+    // services = الخدمات المعروضة في الموقع (بدون «خدمة أخرى»)، و all = كل الصفوف (للمشاريع الموسومة «أخرى»)
+    return { services: all.filter((x) => !x.is_other), all, ok: true };
+  } catch { return { services: fallbackServices, all: fallbackServices, ok: false }; }
 }
 
 export async function getSettings() {
@@ -69,6 +71,14 @@ export async function getTestimonials() {
   if (!hasSupabase) return [];
   try {
     const { data, error } = await server().from('testimonials').select('*').eq('status', 'published').order('sort_order').order('created_at', { ascending: false });
+    return error || !Array.isArray(data) ? [] : data;
+  } catch { return []; }
+}
+
+export async function getVideos() {
+  if (!hasSupabase) return [];
+  try {
+    const { data, error } = await server().from('videos').select('*').eq('status', 'published').order('sort_order').order('created_at', { ascending: false });
     return error || !Array.isArray(data) ? [] : data;
   } catch { return []; }
 }

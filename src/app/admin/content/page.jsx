@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
+import { parseVideoUrl } from '@/lib/video';
 
 // إدارة آراء العملاء (حقيقية فقط) وباقات الصيانة والضمان.
 export default function Content() {
+  const [vids, setVids] = useState([]); const [nv, setNv] = useState({ url: '', title_ar: '', title_en: '' });
   const [tes, setTes] = useState([]); const [plans, setPlans] = useState([]); const [msg, setMsg] = useState(null);
   const [nw, setNw] = useState({ name: '', subtitle_ar: '', subtitle_en: '', text_ar: '', text_en: '' });
   const load = async () => {
@@ -12,6 +14,7 @@ export default function Content() {
     const b = await supabase.from('maintenance_plans').select('*').order('sort_order');
     if (a.error || b.error) setMsg({ bad: true, t: 'تعذّر التحميل: ' + (a.error?.message || b.error?.message) + ' (هل شغّلتِ supabase/migration-002.sql؟)' });
     setTes(a.data || []); setPlans(b.data || []);
+    const c = await supabase.from('videos').select('*').order('created_at', { ascending: false }); setVids(c.data || []);
   };
   useEffect(() => { load(); }, []);
   const lines = (s) => s.split('\n');
@@ -25,6 +28,14 @@ export default function Content() {
   };
   const setStatus = async (x, status) => { const { error } = await supabase.from('testimonials').update({ status }).eq('id', x.id); ok(error, 'تم التحديث.'); load(); };
   const delT = async (x) => { if (!confirm('حذف هذا الرأي نهائيًا؟')) return; const { error } = await supabase.from('testimonials').delete().eq('id', x.id); ok(error, 'تم الحذف.'); load(); };
+  const addV = async () => {
+    const p = parseVideoUrl(nv.url);
+    if (!p) return setMsg({ bad: true, t: 'الرابط غير مدعوم. استخدمي رابط فيديو كامل من يوتيوب أو إنستغرام (post/reel) أو تيك توك (…/video/رقم). الروابط المختصرة لتيك توك غير مدعومة.' });
+    const { error } = await supabase.from('videos').insert({ url: nv.url.trim(), platform: p.platform, external_id: p.external_id, title_ar: nv.title_ar, title_en: nv.title_en, status: 'published' });
+    ok(error, 'تمت إضافة الفيديو ونشره.'); if (!error) { setNv({ url: '', title_ar: '', title_en: '' }); load(); }
+  };
+  const vStatus = async (x, status) => { const { error } = await supabase.from('videos').update({ status }).eq('id', x.id); ok(error, 'تم التحديث.'); load(); };
+  const delV = async (x) => { if (!confirm('حذف هذا الفيديو؟')) return; const { error } = await supabase.from('videos').delete().eq('id', x.id); ok(error, 'تم الحذف.'); load(); };
   const editPlan = (id, patch) => setPlans(plans.map((p) => (p.id === id ? { ...p, ...patch } : p)));
   const savePlan = async (p) => {
     const { error } = await supabase.from('maintenance_plans').update({ name_ar: p.name_ar, name_en: p.name_en, audience_ar: p.audience_ar, audience_en: p.audience_en,
@@ -40,6 +51,26 @@ export default function Content() {
     <>
       <h2>الآراء والباقات</h2>
       {msg && <div className={`msg ${msg.bad ? 'bad' : 'ok'}`}>{msg.t}</div>}
+
+      <div className="card">
+        <h3>معرض الفيديوهات</h3>
+        <p><small>الصقي رابط الفيديو (يوتيوب أو إنستغرام أو تيك توك). يظهر في الموقع بتحميل كسول: لا يُحمَّل المشغّل إلا عند الضغط. القسم يظهر في الصفحة الرئيسية فقط إذا وُجد فيديو منشور.</small></p>
+        <div className="cols">
+          <div><label>رابط الفيديو</label><input dir="ltr" value={nv.url} onChange={(e) => setNv({ ...nv, url: e.target.value })} placeholder="https://www.youtube.com/watch?v=…" /></div>
+          <div><label>عنوان (عربي)</label><input value={nv.title_ar} onChange={(e) => setNv({ ...nv, title_ar: e.target.value })} /></div>
+          <div><label>Title (English)</label><input dir="ltr" value={nv.title_en} onChange={(e) => setNv({ ...nv, title_en: e.target.value })} /></div>
+        </div>
+        <div className="acts"><button className="btn" onClick={addV}>إضافة الفيديو</button></div>
+        <div className="tbl">
+          {vids.length === 0 && <p>لا توجد فيديوهات بعد.</p>}
+          {vids.map((x) => (
+            <div className="item" key={x.id}>
+              <div className="grow"><b>{x.title_ar || x.title_en || x.platform}</b> <span className={`pill ${x.status === 'published' ? 'published' : 'hidden'}`}>{x.status === 'published' ? 'منشور' : 'مخفي'}</span> <small dir="ltr">{x.platform}</small><br /><small dir="ltr" style={{ wordBreak: 'break-all' }}>{x.url}</small></div>
+              <button className="btn sm light" onClick={() => vStatus(x, x.status === 'published' ? 'hidden' : 'published')}>{x.status === 'published' ? 'إخفاء' : 'نشر'}</button>
+              <button className="btn sm red" onClick={() => delV(x)}>حذف</button>
+            </div>))}
+        </div>
+      </div>
 
       <div className="card">
         <h3>آراء العملاء</h3>

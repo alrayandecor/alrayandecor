@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { company } from '@/config/company';
 import { getLang } from '@/lib/lang';
 import { messages } from '@/lib/messages';
-import { getServices, getSettings, getPublishedProjects, getPlans, getTestimonials } from '@/lib/data';
+import { getServices, getSettings, getPublishedProjects, getPlans, getTestimonials, getVideos } from '@/lib/data';
+import { faq } from '@/lib/faq';
+import VideoShowcase from '@/components/VideoShowcase';
 import GalleryGrid from '@/components/GalleryGrid';
 import QuoteForm from '@/components/QuoteForm';
 import Reveal from '@/components/Reveal';
@@ -13,14 +15,21 @@ export const dynamic = 'force-dynamic';
 
 export default async function Home() {
   const lang = getLang(); const t = messages[lang]; const en = lang === 'en';
-  const [{ services }, settings, { projects }, plans, testimonials] = await Promise.all([getServices(), getSettings(), getPublishedProjects(), getPlans(), getTestimonials()]);
-  const slugById = Object.fromEntries(services.filter((s) => s.id).map((s) => [s.id, s.slug]));
+  const [{ services, all }, settings, { projects }, plans, testimonials, videos] = await Promise.all([getServices(), getSettings(), getPublishedProjects(), getPlans(), getTestimonials(), getVideos()]);
+  const slugById = Object.fromEntries(all.filter((s) => s.id).map((s) => [s.id, s.slug]));
   const items = projects.flatMap((p) => p.images.map((im) => ({ ...im, slug: slugById[p.service_id], title: en ? p.title_en || p.title_ar : p.title_ar || p.title_en })));
   const coverOf = (s) => s.image || projects.find((p) => p.service_id === s.id)?.images[0]?.src || null;
   const about1 = (en ? settings.texts.about1_en : settings.texts.about1_ar) || t.about1;
   const about2 = (en ? settings.texts.about2_en : settings.texts.about2_ar) || t.about2;
   const tag = (en ? settings.texts.hero_tag_en : settings.texts.hero_tag_ar) || t.heroTag;
   const city = company.city[lang], country = company.country[lang];
+  // شريط الثقة: عدد المشاريع يظهر فقط إن أدخلتِه من /admin/settings (رقم حقيقي تؤكدينه)
+  const projCount = String(settings.texts.stat_projects || '').trim();
+  const stats = [{ v: `+${company.yearsExperience}`, l: t.stats.years }, ...(projCount ? [{ v: `+${projCount}`, l: t.stats.projects }] : []), { v: '✓', l: t.stats.warranty }, { v: '✓', l: t.stats.deadlines }];
+  const matRaw = (en ? settings.texts.materials_en : settings.texts.materials_ar) || settings.texts.materials_ar || '';
+  const materials = matRaw.split('\n').map((x) => x.trim()).filter(Boolean);
+  const faqList = faq[lang];
+  const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqList.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
   const quoteServices = services.map(({ slug, title_ar, title_en }) => ({ slug, title_ar, title_en }));
 
   return (
@@ -41,6 +50,17 @@ export default async function Home() {
           <img className="herologo" src={company.logoPath} alt={en ? company.nameEn : company.nameAr} />
         </div>
         {!settings.hero && <span className="badge">{t.illustrative}</span>}
+      </section>
+
+      <section className="trust" aria-label="trust">
+        <div className="wrap">
+          <ul className="stats">
+            {stats.map((x, i) => (<Reveal as="li" key={x.l} delay={i * 80}><b className={x.v === '✓' ? 'check' : ''}>{x.v}</b><span>{x.l}</span></Reveal>))}
+          </ul>
+          {materials.length > 0 && (
+            <Reveal className="materials"><h2>{t.materialsTitle}</h2><ul>{materials.map((m) => <li key={m}>{m}</li>)}</ul></Reveal>
+          )}
+        </div>
       </section>
 
       <section id="about" className="section about">
@@ -65,7 +85,6 @@ export default async function Home() {
           const media = (
             <div className="ph zoom" key="m">
               {img ? <img src={img} alt={en ? s.title_en : s.title_ar} loading="lazy" /> : <span className="badge">{t.illustrative}</span>}
-              <span className="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
             </div>
           );
           const text = (
@@ -107,9 +126,18 @@ export default async function Home() {
       <section id="gallery" className="section">
         <div className="wrap">
           <Reveal><h2>{t.galleryTitle}</h2></Reveal>
-          <GalleryGrid items={items} services={services.map(({ slug, short_ar, short_en }) => ({ slug, short_ar, short_en }))} lang={lang} t={t} />
+          <GalleryGrid items={items} services={all.filter((s) => !s.is_other || items.some((i) => i.slug === s.slug)).map(({ slug, short_ar, short_en }) => ({ slug, short_ar, short_en }))} lang={lang} t={t} />
         </div>
       </section>
+
+      {videos.length > 0 && (
+        <section id="videos" className="section videos">
+          <div className="wrap">
+            <Reveal><h2>{t.videosTitle}</h2><p className="lead">{t.videosLead}</p></Reveal>
+            <VideoShowcase videos={videos} lang={lang} t={t} />
+          </div>
+        </section>
+      )}
 
       <section id="why" className="section why">
         <div className="wrap">
@@ -161,6 +189,20 @@ export default async function Home() {
               ))}
             </div>
           )}
+        </div>
+      </section>
+
+      <section id="faq" className="section faq">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
+        <div className="wrap faqwrap">
+          <Reveal><h2>{t.faqTitle}</h2><p className="lead">{t.faqLead}</p></Reveal>
+          <div className="faqlist">
+            {faqList.map(([q, a], i) => (
+              <Reveal as="div" key={q} delay={(i % 4) * 60}>
+                <details className="faqitem"><summary>{q}</summary><div className="faqa"><p>{a}</p></div></details>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 

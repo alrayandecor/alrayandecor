@@ -5,6 +5,7 @@ import { createClient } from '@supabase/supabase-js';
 import { messages } from '@/lib/messages';
 import { company } from '@/config/company';
 import { buildWhatsappUrl } from '@/lib/whatsapp';
+import { notifyAdmin, background } from '@/lib/email';
 import { normalizePhone } from '@/config/countries';
 import { cityNamesAr } from '@/config/cities';
 import servicesData from '@/config/services.data.json';
@@ -29,14 +30,16 @@ export async function POST(req) {
   const lang = form?.get('lang') === 'en' ? 'en' : 'ar';
   const f = messages[lang].f;
   const dev = process.env.NODE_ENV !== 'production';
-  const fail = (error, status = 400, debug) => NextResponse.json({ ok: false, error, ...(dev && debug ? { debug } : {}) }, { status });
+  const fail = (error, status = 400, debug, code) => NextResponse.json({ ok: false, error, ...(code ? { code } : {}), ...(dev && debug ? { debug } : {}) }, { status });
+  // رمز قصير للخطأ التقني يظهر للعميل/لكِ لتشخيص المشكلة بسرعة (لا يكشف أسرارًا)
+  const classify = (e) => { const m = String(e?.message || e || ''); return /permission denied/i.test(m) ? 'DB_PERMISSION' : /schema cache|does not exist|relation .* does not/i.test(m) ? 'DB_TABLE' : /bucket|storage/i.test(m) ? 'STORAGE' : 'DB_ERROR'; };
   if (!form) return fail(f.errServer);
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) {
     const miss = [!url && 'NEXT_PUBLIC_SUPABASE_URL', !key && 'SUPABASE_SERVICE_ROLE_KEY'].filter(Boolean).join(', ');
     console.error('[quote] متغيرات البيئة ناقصة: ' + miss);
-    return fail(f.errServer, 503, 'Missing env: ' + miss);
+    return fail(f.errServer, 503, 'Missing env: ' + miss, 'ENV_MISSING');
   }
 
   if (form.get('website')) return NextResponse.json({ ok: true }); // فخ الروبوتات: حقل مخفي لا يملؤه إلا الآلي (لا يُحفظ شيء)
@@ -44,7 +47,7 @@ export async function POST(req) {
   if (limited(ip)) return fail(f.errRate, 429);
 
   const g = (k) => String(form.get(k) || '').trim();
-  const v = { name: g('name'), cc: g('cc') || '+966', phone: g('phone'), city: g('city'), cityOther: g('city_other'), service: g('service'), serviceOther: g('service_other'), details: g('details') };
+  const v = { name: g('name'), cc: g('cc') || '+966', phone: g('phone'), city: g('city'), cityOther: g('city_other'), service: g('service'), serviceOther: g('service_other'), details: g('details'), discount: g('discount').toUpperCase() };
 
   if (v.name.length < 2 || v.name.length > 100) return fail(f.errName);
   const phone = normalizePhone(v.cc, v.phone); // يدمج المفتاح مع الرقم: +966551234567
@@ -57,6 +60,8 @@ export async function POST(req) {
   if (v.service === 'other' && (v.serviceOther.length < 2 || v.serviceOther.length > 200)) return fail(f.errServiceOther);
   if (v.details.length < 5 || v.details.length > 2000) return fail(f.errDetails);
 
+  // كود عجلة الحظ: صيغة معروفة فقط (يُنشأ في المتصفح؛ هو للتسويق وليس وسيلة دفع)
+  const discount = /^RAYAN(15|20|50D)-[A-Z0-9]{4,8}$/.test(v.discount) ? v.discount : '';
   const files = form.getAll('files').filter((x) => typeof x === 'object' && x.size > 0);
   if (files.length > MAX_FILES) return fail(f.errFileCount);
 
@@ -73,7 +78,7 @@ export async function POST(req) {
       if (!def) return fail(f.errService, 400, 'unknown service slug: ' + v.service);
       const up = await db.from('services').upsert({ slug: def.slug, sort_order: def.sort, title_ar: def.title_ar, title_en: def.title_en, short_ar: def.short_ar, short_en: def.short_en,
         summary_ar: def.summary_ar, summary_en: def.summary_en, items_ar: def.items_ar, items_en: def.items_en }, { onConflict: 'slug' }).select('id,title_ar').single();
-      if (up.error || !up.data) { console.error('[quote] services upsert failed:', up.error?.message); return fail(f.errServer, 500, 'services table not ready: ' + (up.error?.message || 'no data')); }
+      if (up.error || !up.data) { console.error('[quote] services upsert failed:', up.error?.message); return fail(f.errServer, 500, 'services table not ready: ' + (up.error?.message || 'no data'), classify(up.error)); }
       svc = up.data;
     }
   }
@@ -89,31 +94,52 @@ export async function POST(req) {
 
   const quoteId = globalThis.crypto.randomUUID();
   const uploaded = [];
+  let filesPhase = false; // true عندما نبدأ رفع المرفقات (لتمييز أخطاء التخزين)
   const rollback = async () => {
     if (uploaded.length) await db.storage.from('quote-files').remove(uploaded);
     await db.from('quotes').delete().eq('id', quoteId);
   };
+  // نضيف الخدمة/المدينة الأخرى وكود الخصم إلى نص التفاصيل ليظهروا للإدارة حتى لو كان جدول القاعدة قديمًا.
+  const extra = [];
+  if (v.service === 'other') extra.push(`الخدمة المطلوبة (أخرى): ${v.serviceOther}`);
+  if (v.city === 'other') extra.push(`المدينة (أخرى): ${city}`);
+  if (discount) extra.push(`كود الخصم: ${discount}`);
+  const detailsFull = extra.length ? `${v.details}\n\n— معلومات إضافية —\n${extra.join('\n')}` : v.details;
+  const base = { id: quoteId, name: v.name, phone, city, service_id: svc?.id ?? null, details: detailsFull };
+  const columnErr = (e) => /column|PGRST204|42703|schema cache/i.test(`${e?.code || ''} ${e?.message || ''}`);
+
   try {
-    const { data: row, error } = await db.from('quotes').insert({ id: quoteId, name: v.name, phone, city, service_id: svc?.id ?? null,
-      service_other: v.service === 'other' ? v.serviceOther : '', details: v.details }).select('number').single();
-    if (error) throw error;
-    if (!row?.number) throw new Error('no quote number returned');
-    for (const c of checked) {
+    // المحاولة الأولى: بالأعمدة الحديثة (service_other + رقم الطلب). إن كان الجدول قديمًا نرجع للأعمدة الأساسية فقط.
+    let ref = null;
+    let ins = await db.from('quotes').insert({ ...base, service_other: v.service === 'other' ? v.serviceOther : '' }).select('number').single();
+    if (ins.error && columnErr(ins.error)) {
+      console.warn('[quote] جدول quotes قديم، سيتم الحفظ بالأعمدة الأساسية:', ins.error.message);
+      ins = await db.from('quotes').insert(base);
+      if (ins.error) throw ins.error;
+      const num = await db.from('quotes').select('number').eq('id', quoteId).maybeSingle(); // قد لا يوجد العمود
+      ref = num.data?.number ?? quoteId.slice(0, 8).toUpperCase();
+    } else if (ins.error) { throw ins.error; }
+    else { ref = ins.data?.number ?? quoteId.slice(0, 8).toUpperCase(); }
+
+    for (const c of checked) { // لا مرفقات = لا حلقة ولا استدعاءات تخزين
+      filesPhase = true;
       const path = `${quoteId}/${globalThis.crypto.randomUUID()}.${c.kind.ext}`;
       const up = await db.storage.from('quote-files').upload(path, new Blob([c.buf], { type: c.kind.mime }), { contentType: c.kind.mime, upsert: false });
       if (up.error) throw up.error;
       uploaded.push(path);
-      const ins = await db.from('quote_files').insert({ quote_id: quoteId, path, name: c.name, size: c.buf.length, mime: c.kind.mime });
-      if (ins.error) throw ins.error;
+      const fi = await db.from('quote_files').insert({ quote_id: quoteId, path, name: c.name, size: c.buf.length, mime: c.kind.mime });
+      if (fi.error) throw fi.error;
     }
     // لا نرد بنجاح (ولا نعطي رابط واتساب) إلا بعد حفظ الطلب والمرفقات فعليًا.
     const adminLink = `${company.siteUrl.replace(/\/$/, '')}/admin/quotes?open=${quoteId}`;
     const serviceLabel = svc ? svc.title_ar : `أخرى: ${v.serviceOther}`;
-    const waUrl = buildWhatsappUrl({ base: company.whatsappUrl, number: row.number, name: v.name, phone, city, service: serviceLabel, details: v.details, fileCount: checked.length, adminLink });
-    return NextResponse.json({ ok: true, number: row.number, waUrl });
+    const waUrl = buildWhatsappUrl({ base: company.whatsappUrl, number: ref, name: v.name, phone, city, service: serviceLabel, details: v.details, discount, fileCount: checked.length, adminLink });
+    // إشعار البريد في الخلفية: لا يعطّل الحفظ ولا يفشل الطلب إن لم تُضف المفاتيح.
+    await background(notifyAdmin({ ref, name: v.name, phone, city, service: serviceLabel, details: v.details, discount, fileCount: checked.length, adminLink }));
+    return NextResponse.json({ ok: true, number: ref, waUrl });
   } catch (e) {
     console.error('[quote] فشل الحفظ:', e?.message || e);
     await rollback().catch(() => {});
-    return fail(f.errServer, 500, String(e?.message || e));
+    return fail(f.errServer, 500, String(e?.message || e), uploaded.length || filesPhase ? 'STORAGE' : classify(e));
   }
 }

@@ -33,3 +33,5 @@
 .msg.ok{background:#e6f4ea;color:#1c5b2f}.msg.bad{background:#fdecea;color:#8a1f15}
 .bar{height:8px;background:#eadfc8;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
 .login{max-width:400px;margin:12vh auto;padding:0 16px}
+
+html[data-theme="dark"] .ad{--ivory:#FBF6EC;--cream:#F3EAD8;--beige:#EBDDC2;--sand:#DCC9A3;--ink:#2B1D12;--muted:#6f5a44;--walnut:#6B4528;--head:#2E1B0E;--card:#fff;--text2:#5b4632;--gold-deep:#8F6A1F;color:#2B1D12;color-scheme:light}

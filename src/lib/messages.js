@@ -1,3 +1,4 @@
+import { extra } from './extra';
 // كل نصوص الواجهة العامة بالعربية والإنجليزية.
 export const messages = {
   ar: {
@@ -49,9 +50,9 @@ export const messages = {
       service: 'نوع الخدمة', choose: 'اختر الخدمة', other: 'أخرى', otherLabel: 'اكتب تفاصيل الخدمة المطلوبة', otherPh: 'مثال: تفصيل مكتب إداري، تصميم ركن قهوة…',
       details: 'وصف وتفاصيل المشروع', detailsPh: 'المقاسات، الألوان، الأسلوب المفضل…', files: 'إرفاق صور مرجعية (اختياري)',
       hint: 'JPG أو PNG أو WebP أو PDF، حتى 5 ملفات، وكل ملف حتى 5 ميجابايت', send: 'إرسال الطلب', sending: 'جارٍ إرسال الطلب…',
-      success: 'تم حفظ طلبك بنجاح.', orderNo: 'رقم طلبك',
+      success: 'تم استلام طلبك وحفظه بنجاح. شكرًا لثقتك بالريان.', orderNo: 'رقم طلبك',
       waNote: 'لم تُرسل رسالة واتساب بعد. اضغط الزر، ثم اضغط «إرسال» داخل واتساب لإكمال التواصل معنا. طلبك محفوظ لدينا حتى لو لم ترسل.',
-      waBtn: 'أكمل الإرسال عبر واتساب', newReq: 'طلب جديد', remove: 'إزالة',
+      waBtn: 'أرسل تفاصيل طلبك عبر واتساب لسرعة الرد', newReq: 'طلب جديد', remove: 'إزالة',
       errName: 'اكتب الاسم (حرفان على الأقل).', errPhone: 'اكتب رقم جوال صحيحًا يناسب مفتاح الدولة المختار.', errCity: 'اختر المدينة.', errCityOther: 'اكتب اسم المدينة.',
       errService: 'اختر الخدمة المطلوبة.', errServiceOther: 'اكتب تفاصيل الخدمة المطلوبة.', errDetails: 'اكتب وصفًا للمشروع (5 أحرف على الأقل).',
       errFileType: 'نوع الملف غير مسموح. المسموح: JPG وPNG وWebP وPDF.', errFileSize: 'حجم الملف أكبر من 5 ميجابايت.', errFileCount: 'الحد الأقصى 5 ملفات.',
@@ -113,9 +114,9 @@ export const messages = {
       service: 'Service', choose: 'Choose a service', other: 'Other', otherLabel: 'Describe the service you need', otherPh: 'e.g. an office desk, a coffee corner design…',
       details: 'Project description and details', detailsPh: 'Sizes, colors, preferred style…', files: 'Attach reference images (optional)',
       hint: 'JPG, PNG, WebP or PDF. Up to 5 files, 5 MB each', send: 'Send request', sending: 'Sending your request…',
-      success: 'Your request was saved successfully.', orderNo: 'Your request number',
+      success: 'Your request was received and saved. Thank you for choosing AL RAYAN.', orderNo: 'Your request number',
       waNote: 'No WhatsApp message has been sent yet. Tap the button, then press Send inside WhatsApp to reach us. Your request is already saved even if you do not send it.',
-      waBtn: 'Continue on WhatsApp', newReq: 'New request', remove: 'Remove',
+      waBtn: 'Send your request details on WhatsApp for a faster reply', newReq: 'New request', remove: 'Remove',
       errName: 'Enter your name (at least 2 characters).', errPhone: 'Enter a valid mobile number for the selected country code.', errCity: 'Choose your city.', errCityOther: 'Enter the city name.',
       errService: 'Choose a service.', errServiceOther: 'Describe the service you need.', errDetails: 'Describe your project (at least 5 characters).',
       errFileType: 'File type not allowed. Use JPG, PNG, WebP or PDF.', errFileSize: 'File is larger than 5 MB.', errFileCount: 'Maximum 5 files.',
@@ -129,4 +130,5 @@ export const messages = {
     notFound: 'Page not found', loadError: 'Could not load projects right now. Please try again later.'
   }
 };
+for (const l of ['ar', 'en']) Object.assign(messages[l], extra[l]);
 export const pick = (obj, base, lang) => (lang === 'en' ? obj[`${base}_en`] || obj[`${base}_ar`] : obj[`${base}_ar`] || obj[`${base}_en`]);

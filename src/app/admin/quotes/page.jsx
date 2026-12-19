@@ -16,7 +16,7 @@ export default function Quotes() {
     const r = id && rows.find((x) => x.id === id);
     if (r && open !== id) show(r);
   }, [rows]);
-  const shown = rows.filter((r) => (!f || r.status === f) && (!q || `${r.number}${r.name}${r.phone}${r.city}${r.details}`.includes(q.replace('#', ''))));
+  const shown = rows.filter((r) => (!f || r.status === f) && (!q || `${r.number ?? ''}${r.id}${r.name}${r.phone}${r.city}${r.details}`.includes(q.replace('#', ''))));
   const upd = async (r, patch) => {
     const { error } = await supabase.from('quotes').update(patch).eq('id', r.id);
     setMsg(error ? 'فشل التحديث: ' + error.message : 'تم الحفظ.');
@@ -31,7 +31,7 @@ export default function Quotes() {
   const csv = () => {
     const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const head = ['رقم الطلب', 'التاريخ', 'الاسم', 'الهاتف', 'المدينة', 'الخدمة', 'التفاصيل', 'الحالة', 'ملاحظات', 'عدد المرفقات'];
-    const lines = shown.map((r) => [r.number, new Date(r.created_at).toLocaleString('ar-SA'), r.name, r.phone, r.city, r.services?.title_ar || `أخرى: ${r.service_other || ''}`, r.details, ST[r.status], r.internal_notes, r.quote_files.length].map(esc).join(','));
+    const lines = shown.map((r) => [r.number ?? String(r.id).slice(0, 8), new Date(r.created_at).toLocaleString('ar-SA'), r.name, r.phone, r.city, r.services?.title_ar || `أخرى: ${r.service_other || ''}`, r.details, ST[r.status], r.internal_notes, r.quote_files.length].map(esc).join(','));
     const blob = new Blob(['\ufeff' + [head.map(esc).join(','), ...lines].join('\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'alrayan-quotes.csv'; a.click();
   };
@@ -49,7 +49,7 @@ export default function Quotes() {
         {shown.map((r) => (
           <div className="card" key={r.id} style={{ margin: 0 }}>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'space-between', flexWrap: 'wrap', alignItems: 'center' }}>
-              <div><b>#{r.number} · {r.name}</b> · <span dir="ltr">{r.phone}</span> · {r.city}<br /><small>{r.services?.title_ar || `أخرى: ${r.service_other || '—'}`} · {new Date(r.created_at).toLocaleString('ar-SA')}</small></div>
+              <div><b>#{r.number ?? String(r.id).slice(0, 8).toUpperCase()} · {r.name}</b> · <span dir="ltr">{r.phone}</span> · {r.city}<br /><small>{r.services?.title_ar || `أخرى: ${r.service_other || '—'}`} · {new Date(r.created_at).toLocaleString('ar-SA')}</small></div>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                 <select style={{ width: 200 }} value={r.status} onChange={(e) => upd(r, { status: e.target.value })}>{Object.entries(ST).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
                 <button className="btn sm light" onClick={() => show(r)}>{open === r.id ? 'إغلاق' : 'التفاصيل'}</button>

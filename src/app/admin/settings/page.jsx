@@ -45,6 +45,22 @@ export default function Settings() {
           <T k="about2_ar" l="من نحن - الفقرة 2 (عربي)" area /><T k="about2_en" l="About - paragraph 2 (English)" area dir="ltr" />
         </div>
       </div>
+      <div className="card">
+        <h3>التسويق والتتبع</h3>
+        <p><small>اتركي الحقل فارغًا لإيقاف الأداة. بعد الحفظ تُفعَّل خلال نحو 30 ثانية. إن فعّلتِ التتبع فقد تحتاجين إلى إشعار الزوار بذلك (تغطيه سياسة الخصوصية بصيغة عامة).</small></p>
+        <div className="cols">
+          <T k="ga_id" l="معرّف Google Analytics (مثال: G-XXXXXXXXXX)" dir="ltr" />
+          <T k="pixel_id" l="معرّف Meta Pixel (أرقام فقط)" dir="ltr" />
+        </div>
+      </div>
+      <div className="card">
+        <h3>شريط الثقة والخامات (الصفحة الرئيسية)</h3>
+        <p><small>اكتبي أرقامًا ومعلومات صحيحة فقط. عدد المشاريع والخامات لا يظهران في الموقع إلا بعد إدخالهما.</small></p>
+        <div className="cols"><T k="stat_projects" l="عدد المشاريع المنفذة (رقم فقط، مثال: 300)" dir="ltr" /></div>
+        <div className="cols">
+          <T k="materials_ar" l="الخامات المعتمدة (عربي): اسم في كل سطر" area /><T k="materials_en" l="Approved materials (English): one per line" area dir="ltr" />
+        </div>
+      </div>
       {msg && <div className={`msg ${msg.bad ? 'bad' : 'ok'}`}>{msg.t}</div>}
       <div className="acts"><button className="btn" onClick={save}>حفظ الإعدادات</button></div>
       <div className="card">

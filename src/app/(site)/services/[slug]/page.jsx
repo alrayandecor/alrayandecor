@@ -12,8 +12,8 @@ import QuoteForm from '@/components/QuoteForm';
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }) {
-  const lang = getLang(); const { services } = await getServices();
-  const s = services.find((x) => x.slug === params.slug);
+  const lang = getLang(); const { all } = await getServices();
+  const s = all.find((x) => x.slug === params.slug);
   if (!s) return {};
   const en = lang === 'en';
   const name = en ? s.title_en : s.title_ar;
@@ -24,8 +24,8 @@ export async function generateMetadata({ params }) {
 
 export default async function ServicePage({ params }) {
   const lang = getLang(); const t = messages[lang]; const en = lang === 'en';
-  const [{ services }, { projects }] = await Promise.all([getServices(), getPublishedProjects()]);
-  const s = services.find((x) => x.slug === params.slug);
+  const [{ services, all }, { projects }] = await Promise.all([getServices(), getPublishedProjects()]);
+  const s = all.find((x) => x.slug === params.slug);
   if (!s) notFound();
   const mine = projects.filter((p) => p.service_id === s.id);
   return (

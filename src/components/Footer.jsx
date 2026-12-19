@@ -23,6 +23,7 @@ export default function Footer({ lang, t, services, social, email }) {
             {socials.map(([k, v]) => <a key={k} href={v} target="_blank" rel="noopener">{k}</a>)}
           </div>
         </div>
+        <div className="legallinks"><Link href="/privacy">{t.legalLinks.privacy}</Link><Link href="/terms">{t.legalLinks.terms}</Link></div>
         <div className="copy">© {new Date().getFullYear()} {lang === 'en' ? company.nameEn : company.nameAr}. {t.rights}.</div>
       </div>
     </footer>
