@@ -6,7 +6,7 @@ import { SLOTS, STORAGE, pickSlot, makeCode, canSpin, todayKey, finalRotation, r
 // ألوان الشرائح الست (خشبي/ذهبي/كريمي) بالتبادل: [لون الخلفية، لون النص]
 const COLORS = [['#B8892F', '#ffffff'], ['#6B4528', '#F6EAD0'], ['#EBDDC2', '#2E1B0E'], ['#8F6A1F', '#ffffff'], ['#3A2415', '#F6EAD0'], ['#D9B76A', '#2E1B0E']];
 const pt = (r, deg) => { const a = (deg * Math.PI) / 180; return [150 + r * Math.sin(a), 150 - r * Math.cos(a)]; };
-const slicePath = (i) => { const [x1, y1] = pt(140, i * 60); const [x2, y2] = pt(140, (i + 1) * 60); return `M150 150 L${x1.toFixed(2)} ${y1.toFixed(2)} A140 140 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`; };
+const slicePath = (i) => { const [x1, y1] = pt(140, i * 60 - 30); const [x2, y2] = pt(140, i * 60 + 30); return `M150 150 L${x1.toFixed(2)} ${y1.toFixed(2)} A140 140 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`; };
 
 export default function WheelFab({ lang, t }) {
   const w = t.wheel; const en = lang === 'en';
@@ -31,7 +31,7 @@ export default function WheelFab({ lang, t }) {
     const kind = SLOTS[idx].kind;
     if (kind) savePrize({ code: makeCode(kind), kind, ar: SLOTS[idx].full_ar, en: SLOTS[idx].full_en, at: Date.now() });
     setSpinning(true); setUsed(true);
-    setRot((r) => finalRotation(r, idx, (Math.random() - 0.5) * 40));
+    setRot((r) => finalRotation(r, idx, (Math.random() - 0.5) * 36));
     setTimeout(() => { setSpinning(false); setLanded(idx); setPrize(readPrize()); }, dur + 150);
   };
   const copy = async () => { try { await navigator.clipboard.writeText(prize.code); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch {} };
@@ -54,20 +54,24 @@ export default function WheelFab({ lang, t }) {
               <svg viewBox="0 0 300 300" className="wheelsvg" role="img" aria-label={w.title}>
                 <g style={{ transform: `rotate(${rot}deg)`, transformOrigin: '150px 150px', transition: spinning ? `transform ${dur}ms cubic-bezier(.12,.72,.1,1)` : 'none' }}>
                   <circle cx="150" cy="150" r="146" fill="#2E1B0E" />
-                  {SLOTS.map((s, i) => (
-                    <g key={s.id}>
-                      <path d={slicePath(i)} fill={COLORS[i][0]} stroke="#F6EAD0" strokeWidth="2" />
-                      <g transform={`rotate(${i * 60 + 30} 150 150)`} fill={COLORS[i][1]} textAnchor="middle" style={{ fontFamily: 'Cairo, sans-serif', fontWeight: 800 }}>
-                        <text x="150" y="68" fontSize="14">{(en ? s.en : s.ar)[0]}</text>
-                        <text x="150" y="88" fontSize="14">{(en ? s.en : s.ar)[1]}</text>
+                  {SLOTS.map((s, i) => {
+                    const [big, small] = en ? s.en : s.ar;
+                    return (
+                      <g key={s.id}>
+                        <path d={slicePath(i)} fill={COLORS[i][0]} stroke="#F6EAD0" strokeWidth="2.5" />
+                        {/* النص أفقي ومنتصب عند أعلى الشريحة: الرقم كبير في الوسط والوصف أسفله بخط واضح */}
+                        <g transform={`rotate(${i * 60} 150 150)`} fill={COLORS[i][1]} textAnchor="middle" style={{ fontFamily: 'Cairo, "IBM Plex Sans Arabic", sans-serif', fontWeight: 800 }}>
+                          <text x="150" y="44" fontSize={small.length > 9 ? 15 : 17}>{small}</text>
+                          <text x="150" y="76" fontSize={big.length > 3 ? 27 : 33}>{big}</text>
+                        </g>
                       </g>
-                    </g>
-                  ))}
+                    );
+                  })}
                   <circle cx="150" cy="150" r="140" fill="none" stroke="#D9B76A" strokeWidth="3" />
                 </g>
-                <circle cx="150" cy="150" r="40" fill="#FBF6EC" stroke="#B8892F" strokeWidth="4" />
-                <image href="/logo.png" x="120" y="120" width="60" height="60" preserveAspectRatio="xMidYMid meet" />
-                <polygon points="134,0 166,0 150,28" fill="#B8892F" stroke="#2E1B0E" strokeWidth="2" strokeLinejoin="round" />
+                <circle cx="150" cy="150" r="54" fill="#FBF6EC" stroke="#B8892F" strokeWidth="5" />
+                <image href="/logo.png" x="106" y="106" width="88" height="88" preserveAspectRatio="xMidYMid meet" />
+                <polygon points="126,0 174,0 150,36" fill="#B8892F" stroke="#2E1B0E" strokeWidth="2.5" strokeLinejoin="round" />
               </svg>
             </div>
             <div aria-live="polite">

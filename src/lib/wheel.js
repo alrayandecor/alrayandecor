@@ -1,11 +1,12 @@
 // منطق عجلة الحظ (دوال نقية قابلة للاختبار). الشرائح الست بالتبادل: لا تتجاور جائزتان متشابهتان.
 export const SLOTS = [
-  { id: 's1', kind: '15', ar: ['خصم', '15%'], en: ['15%', 'OFF'], full_ar: 'خصم 15%', full_en: '15% off' },
-  { id: 's2', kind: '20', ar: ['خصم', '20%'], en: ['20%', 'OFF'], full_ar: 'خصم 20%', full_en: '20% off' },
-  { id: 's3', kind: '50D', ar: ['خصم 50%', 'على التصميم'], en: ['50% OFF', 'DESIGN'], full_ar: 'خصم 50% على التصميم', full_en: '50% off the design service' },
-  { id: 's4', kind: '15', ar: ['خصم', '15%'], en: ['15%', 'OFF'], full_ar: 'خصم 15%', full_en: '15% off' },
-  { id: 's5', kind: '20', ar: ['خصم', '20%'], en: ['20%', 'OFF'], full_ar: 'خصم 20%', full_en: '20% off' },
-  { id: 's6', kind: null, ar: ['جرّب مرة', 'ثانية غدًا'], en: ['Try again', 'tomorrow'], full_ar: 'جرّب مرة ثانية غدًا', full_en: 'Try again tomorrow' }
+  // ar/en = [سطر كبير (الرقم)، سطر صغير (الوصف)]
+  { id: 's1', kind: '15', ar: ['15%', 'خصم'], en: ['15%', 'OFF'], full_ar: 'خصم 15%', full_en: '15% off' },
+  { id: 's2', kind: '20', ar: ['20%', 'خصم'], en: ['20%', 'OFF'], full_ar: 'خصم 20%', full_en: '20% off' },
+  { id: 's3', kind: '50D', ar: ['50%', 'خصم التصميم'], en: ['50%', 'OFF DESIGN'], full_ar: 'خصم 50% على التصميم', full_en: '50% off the design service' },
+  { id: 's4', kind: '15', ar: ['15%', 'خصم'], en: ['15%', 'OFF'], full_ar: 'خصم 15%', full_en: '15% off' },
+  { id: 's5', kind: '20', ar: ['20%', 'خصم'], en: ['20%', 'OFF'], full_ar: 'خصم 20%', full_en: '20% off' },
+  { id: 's6', kind: null, ar: ['جرّب', 'غدًا'], en: ['Try', 'tomorrow'], full_ar: 'جرّب مرة ثانية غدًا', full_en: 'Try again tomorrow' }
 ];
 // احتمالات كل شريحة (بنفس ترتيب الشرائح). الافتراضي: متساوية. عدّليها هنا إن أردتِ مثلًا جعل خصم 50% أقل احتمالًا.
 export const WEIGHTS = [1, 1, 1, 1, 1, 1];
@@ -26,14 +27,15 @@ export function makeCode(kind, rand = secureRandom) {
 export const CODE_RE = /^RAYAN(15|20|50D)-[A-Z0-9]{4,8}$/;
 export const todayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const canSpin = (lastKey, now = new Date()) => lastKey !== todayKey(now);
-export const slotCenter = (i) => i * 60 + 30;
+// الشريحة i مركزها عند الزاوية i*60 (الشريحة 0 تكون في أعلى العجلة، تحت المؤشر، عند البداية)
+export const slotCenter = (i) => i * 60;
 // زاوية الدوران النهائية (للأمام دائمًا، 5 لفّات كاملة على الأقل) بحيث يقف مؤشر الأعلى عند مركز الشريحة المختارة.
 export function finalRotation(prev, i, jitter = 0) {
   const base = Math.ceil(prev / 360) * 360 + 360 * 5;
   return base + (360 - slotCenter(i)) + jitter;
 }
 // أي شريحة تقع تحت المؤشر عند زاوية دوران معيّنة (للتحقق في الاختبار)
-export function slotAtTop(rotation) { const a = ((360 - (rotation % 360)) % 360 + 360) % 360; return Math.floor(a / 60) % 6; }
+export function slotAtTop(rotation) { const a = ((360 - (rotation % 360)) % 360 + 360) % 360; return Math.floor((a + 30) / 60) % 6; }
 
 // --- التخزين في المتصفح (تُستدعى من مكونات العميل فقط)
 export function readPrize() {
