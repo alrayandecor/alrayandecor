@@ -4,12 +4,14 @@ import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase, publicUrl } from '@/lib/supabase';
 import { validateImage, processImage, MAX_UPLOAD_MB } from '@/lib/imageTools';
+import { PORTFOLIO_CATEGORIES, SECTORS } from '@/config/taxonomy';
+import { parseVideoUrl } from '@/lib/video';
 
 function Editor() {
   const router = useRouter(); const params = useSearchParams();
   const existingId = params.get('id');
   const [pid] = useState(() => existingId || crypto.randomUUID());
-  const [p, setP] = useState({ title_ar: '', title_en: '', desc_ar: '', desc_en: '', service_id: '', status: 'draft' });
+  const [p, setP] = useState({ title_ar: '', title_en: '', desc_ar: '', desc_en: '', service_id: '', status: 'draft', category: '', sector: '', city: '', scope_ar: '', scope_en: '', show_on_home: false, video_url: '', video_path: '' });
   const [images, setImages] = useState([]); const [removed, setRemoved] = useState([]); // [{id, paths:[], saved}]
   const [services, setServices] = useState([]); const [msg, setMsg] = useState(null);
   const [prog, setProg] = useState(null); const [saving, setSaving] = useState(false); const [loaded, setLoaded] = useState(!existingId);
@@ -75,13 +77,14 @@ function Editor() {
     if (status === 'published' && images.length === 0) { setMsg({ bad: true, t: 'أضيفي صورة واحدة على الأقل قبل النشر.' }); return; }
     setSaving(true); setMsg(null);
     try {
-      const row = { id: pid, service_id: p.service_id, title_ar: p.title_ar, title_en: p.title_en, desc_ar: p.desc_ar, desc_en: p.desc_en, status };
+      if (p.video_url && !parseVideoUrl(p.video_url)) throw new Error('رابط الفيديو غير مدعوم (يوتيوب/إنستغرام/تيك توك).');
+      const row = { id: pid, service_id: p.service_id, title_ar: p.title_ar, title_en: p.title_en, desc_ar: p.desc_ar, desc_en: p.desc_en, status, category: p.category, sector: p.sector, city: p.city, scope_ar: p.scope_ar, scope_en: p.scope_en, show_on_home: !!p.show_on_home, video_url: p.video_url || '', video_path: p.video_path || '' };
       const r1 = await supabase.from('projects').upsert(row); if (r1.error) throw r1.error;
       const delIds = removed.filter((x) => x.id).map((x) => x.id);
       if (delIds.length) { const d = await supabase.from('project_images').delete().in('id', delIds); if (d.error) throw d.error; }
       const clr = await supabase.from('project_images').update({ is_cover: false }).eq('project_id', pid); if (clr.error) throw clr.error;
       if (images.length) {
-        const rows = images.map((x, i) => ({ id: x.id, project_id: pid, path: x.path, thumb_path: x.thumb_path, alt_ar: x.alt_ar, alt_en: x.alt_en, sort_order: i, is_cover: x.is_cover }));
+        const rows = images.map((x, i) => ({ id: x.id, project_id: pid, path: x.path, thumb_path: x.thumb_path, alt_ar: x.alt_ar, alt_en: x.alt_en, sort_order: i, is_cover: x.is_cover, kind: x.kind || 'normal' }));
         const r2 = await supabase.from('project_images').upsert(rows); if (r2.error) throw r2.error;
       }
       const toRemove = removed.flatMap((x) => x.paths); // لا نحذف الملفات إلا بعد نجاح حفظ قاعدة البيانات
@@ -106,6 +109,25 @@ function Editor() {
         <label>الخدمة التابعة له</label>
         <select value={p.service_id} onChange={set('service_id')}><option value="">اختاري الخدمة</option>{services.map((s) => <option key={s.id} value={s.id}>{s.title_ar}</option>)}</select>
         <div className="cols">
+          <div><label>التصنيف في سابقة الأعمال</label><select value={p.category || ''} onChange={set('category')}><option value="">—</option>{PORTFOLIO_CATEGORIES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+          <div><label>القطاع</label><select value={p.sector || ''} onChange={set('sector')}><option value="">—</option>{SECTORS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+        </div>
+        <div className="cols">
+          <div><label>المدينة</label><input value={p.city || ''} onChange={set('city')} /></div>
+          <div><label className="chk" style={{ marginTop: 34 }}><input type="checkbox" checked={!!p.show_on_home} onChange={(e) => setP({ ...p, show_on_home: e.target.checked })} /> إظهار في معرض الصفحة الرئيسية</label></div>
+        </div>
+        <div className="cols">
+          <div><label>نطاق التنفيذ (عربي)</label><input value={p.scope_ar || ''} onChange={set('scope_ar')} /></div><div><label>Execution scope (English)</label><input dir="ltr" value={p.scope_en || ''} onChange={set('scope_en')} /></div>
+        </div>
+        <div className="cols">
+          <div><label>رابط فيديو (يوتيوب/إنستغرام/تيك توك)</label><input dir="ltr" value={p.video_url || ''} onChange={set('video_url')} placeholder="https://" /></div>
+          <div><label>أو رفع فيديو MP4/WebM (حتى 50MB){p.video_path ? ' — يوجد فيديو مرفوع' : ''}</label><input type="file" accept="video/mp4,video/webm" onChange={async (e) => {
+            const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+            if (!['video/mp4', 'video/webm'].includes(f.type) || f.size > 50 * 1024 * 1024) return setMsg({ bad: true, t: 'الفيديو يجب أن يكون MP4 أو WebM وبحجم أقصاه 50 ميجابايت. للفيديوهات الأكبر استخدمي رابط يوتيوب.' });
+            const path = `projects/${pid}/${crypto.randomUUID()}.${f.type === 'video/webm' ? 'webm' : 'mp4'}`; const { error } = await supabase.storage.from('videos').upload(path, f, { contentType: f.type });
+            if (error) return setMsg({ bad: true, t: 'فشل رفع الفيديو: ' + error.message }); setP((x) => ({ ...x, video_path: path })); setMsg({ t: 'تم رفع الفيديو. اضغطي حفظ/نشر لتثبيته.' }); }} /></div>
+        </div>
+        <div className="cols">
           <div><label>وصف المشروع (عربي)</label><textarea value={p.desc_ar} onChange={set('desc_ar')} /></div>
           <div><label>Description (English)</label><textarea value={p.desc_en} onChange={set('desc_en')} dir="ltr" /></div>
         </div>
@@ -123,6 +145,7 @@ function Editor() {
               <img src={publicUrl(im.thumb_path || im.path)} alt={im.alt_ar} />
               <label>نص بديل (عربي)</label><input value={im.alt_ar} onChange={(e) => upd(im.id, { alt_ar: e.target.value })} />
               <label>Alt text (English)</label><input value={im.alt_en} onChange={(e) => upd(im.id, { alt_en: e.target.value })} dir="ltr" />
+              <label>نوع الصورة</label><select value={im.kind || 'normal'} onChange={(e) => upd(im.id, { kind: e.target.value })}><option value="normal">عادية</option><option value="before">قبل</option><option value="after">بعد</option></select>
               <div className="acts">
                 <button type="button" className="btn sm light" onClick={() => setCover(im.id)}>{im.is_cover ? '★ رئيسية' : 'اجعلها رئيسية'}</button>
                 <button type="button" className="btn sm light" onClick={() => move(i, -1)}>◀</button>

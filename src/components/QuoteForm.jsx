@@ -3,12 +3,14 @@ import { useState, useEffect } from 'react';
 import { cities, DEFAULT_CITY } from '@/config/cities';
 import { countries, DEFAULT_CC, normalizePhone } from '@/config/countries';
 import { readPrize, clearPrize } from '@/lib/wheel';
+import { PREFERRED_CONTACT } from '@/config/taxonomy';
+import Link from 'next/link';
 
 const MAX = 5 * 1024 * 1024, TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
 // أسماء الحقول هنا هي نفسها التي يقرؤها /api/quote: name, cc, phone, city, city_other, service, service_other, details.
 export default function QuoteForm({ services, lang, t, defaultService = '', initial = {} }) {
   const f = t.f; const en = lang === 'en';
-  const blank = { name: '', cc: DEFAULT_CC, phone: '', city: DEFAULT_CITY, cityOther: '', service: initial.service || defaultService, serviceOther: initial.serviceOther || '', details: initial.details || '', website: '' };
+  const blank = { name: '', cc: DEFAULT_CC, phone: '', city: DEFAULT_CITY, cityOther: '', service: initial.service || defaultService, serviceOther: initial.serviceOther || '', details: initial.details || '', measurements: '', preferred: '', consent: false, website: '' };
   const [v, setV] = useState(blank);
   const [files, setFiles] = useState([]);
   const [errs, setErrs] = useState({});
@@ -40,6 +42,7 @@ export default function QuoteForm({ services, lang, t, defaultService = '', init
     if (!v.service) e.service = f.errService;
     if (v.service === 'other' && v.serviceOther.trim().length < 2) e.serviceOther = f.errServiceOther;
     if (v.details.trim().length < 5) e.details = f.errDetails;
+    if (!v.consent) e.consent = f.errConsent;
     return e;
   };
   const submit = async (ev) => {
@@ -51,7 +54,7 @@ export default function QuoteForm({ services, lang, t, defaultService = '', init
     fd.append('name', v.name); fd.append('cc', v.cc); fd.append('phone', v.phone);
     fd.append('city', v.city); fd.append('city_other', v.cityOther);
     fd.append('service', v.service); fd.append('service_other', v.serviceOther);
-    fd.append('discount', prize?.code || ''); fd.append('details', v.details); fd.append('website', v.website); fd.append('lang', lang);
+    fd.append('discount', prize?.code || ''); fd.append('type', 'individual'); fd.append('consent', v.consent ? '1' : ''); fd.append('preferred_contact', v.preferred); fd.append('measurements', v.measurements); fd.append('details', v.details); fd.append('website', v.website); fd.append('lang', lang);
     files.forEach((file) => fd.append('files', file));
     try {
       const r = await fetch('/api/quote', { method: 'POST', body: fd });
@@ -62,7 +65,7 @@ export default function QuoteForm({ services, lang, t, defaultService = '', init
         setDone(d); setState({ s: 'ok', msg: f.success }); if (prize) clearPrize();
         // محاولة فتح واتساب بعد تأكيد الحفظ. إن منعها المتصفح يبقى الزر ظاهرًا ليضغطه العميل.
         try { window.open(j.waUrl, '_blank', 'noopener'); } catch {}
-        setV({ ...blank, service: defaultService, serviceOther: '', details: '' }); setFiles([]);
+        setV({ ...blank, service: defaultService, serviceOther: '', details: '', consent: false }); setFiles([]);
       } else {
         setState({ s: 'err', msg: j.error || f.errServer, debug: j.debug, code: j.code }); // نُبقي بيانات النموذج كما هي
       }
@@ -122,6 +125,12 @@ export default function QuoteForm({ services, lang, t, defaultService = '', init
       <textarea id="q-details" name="details" value={v.details} onChange={set('details')} placeholder={f.detailsPh} maxLength={2000} />
       {errs.details && <div className="err">{errs.details}</div>}
 
+      <label htmlFor="q-meas">{t.ind2.measurements}</label>
+      <input id="q-meas" name="measurements" value={v.measurements} onChange={set('measurements')} maxLength={300} />
+      <label htmlFor="q-pref">{t.ind2.preferred}</label>
+      <select id="q-pref" name="preferred_contact" value={v.preferred} onChange={set('preferred')}>
+        <option value="">—</option>{PREFERRED_CONTACT.map(([k, ar, en2]) => <option key={k} value={k}>{en ? en2 : ar}</option>)}
+      </select>
       <label htmlFor="q-files">{f.files}</label>
       <input id="q-files" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf"
         onChange={(e) => { addFiles([...e.target.files]); e.target.value = ''; }} />
@@ -129,6 +138,8 @@ export default function QuoteForm({ services, lang, t, defaultService = '', init
       {errs.files && <div className="err">{errs.files}</div>}
       {files.length > 0 && <ul className="files">{files.map((file, i) => (
         <li key={i}><span>{file.name}</span><button type="button" onClick={() => setFiles(files.filter((_, j) => j !== i))}>{f.remove}</button></li>))}</ul>}
+      <label className="consent"><input type="checkbox" checked={v.consent} onChange={(e) => setV({ ...v, consent: e.target.checked })} /> <span>{t.ind2.consent} <Link href="/privacy" target="_blank">{t.ind2.privacy}</Link></span></label>
+      {errs.consent && <div className="err">{errs.consent}</div>}
       <input className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" name="website" value={v.website} onChange={set('website')} />
       {state.s === 'err' && <div className="alert bad" role="alert">{state.msg}{state.code && <small dir="ltr" style={{ display: 'block', marginTop: 6, opacity: .8 }}>Code: {state.code}</small>}{state.debug && <small dir="ltr" style={{ display: 'block', marginTop: 8, opacity: .85 }}>[dev] {state.debug}</small>}</div>}
       <button className="btn" type="submit" disabled={state.s === 'sending'} style={{ width: '100%', marginTop: 14 }}>

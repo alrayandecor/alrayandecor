@@ -10,6 +10,7 @@ import FloatingContact from '@/components/FloatingContact';
 import Analytics from '@/components/Analytics';
 import PwaRegister from '@/components/PwaRegister';
 import BackToTop from '@/components/BackToTop';
+import Tracker from '@/components/Tracker';
 
 export async function generateMetadata() {
   const lang = getLang(); const s = company.seo[lang];
@@ -29,6 +30,9 @@ export default async function SiteLayout({ children }) {
   const lang = getLang(); const t = messages[lang];
   const [{ services }, settings] = await Promise.all([getServices(), getSettings()]);
   // بيانات منظمة: فقط معلومات مؤكدة من إعدادات الشركة (بدون تقييمات أو عناوين مخترعة).
+  // رسائل واتساب حسب نوع الزائر (قابلة للتعديل من لوحة التحكم: إعدادات الشركة)
+  const wa = (k) => `${company.whatsappUrl}?text=${encodeURIComponent((lang === 'en' ? settings.texts[`wa_${k}_en`] : settings.texts[`wa_${k}_ar`]) || t.waMsg[k])}`;
+  const waLinks = { individual: wa('individual'), company: wa('company') };
   const ld = {
     '@context': 'https://schema.org', '@type': ['LocalBusiness', 'HomeAndConstructionBusiness'],
     name: company.nameEn, alternateName: company.nameAr, url: company.siteUrl, telephone: company.phoneIntl,
@@ -45,7 +49,8 @@ export default async function SiteLayout({ children }) {
       <Header lang={lang} t={t} />
       <main>{children}</main>
       <Footer lang={lang} t={t} services={services} social={{ ...company.social, ...settings.social }} email={settings.email} />
-      <FloatingContact t={t} lang={lang} />
+      <FloatingContact t={t} lang={lang} waLinks={waLinks} />
+      <Tracker lang={lang} />
       <BackToTop t={t} />
       <PwaRegister />
       <Analytics gaId={settings.texts.ga_id} pixelId={settings.texts.pixel_id} />

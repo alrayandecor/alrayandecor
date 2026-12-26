@@ -1,11 +1,12 @@
 import { company } from '@/config/company';
-import { WaIcon, PhoneIcon } from './Icons';
+import { PhoneIcon } from './Icons';
 import WheelFab from './WheelFab';
-// الترتيب من الأعلى: واتساب، الاتصال، عجلة الحظ. ثابتة في كل صفحات الموقع.
-export default function FloatingContact({ t, lang }) {
+import WaFab from './WaFab';
+// الترتيب من الأعلى: واتساب (يختار الزائر فرد/شركة)، الاتصال، عجلة الحظ. ثابتة في كل صفحات الموقع.
+export default function FloatingContact({ t, lang, waLinks }) {
   return (
     <div className="float">
-      <a className="wa" href={company.whatsappUrl} target="_blank" rel="noopener" aria-label={t.whatsapp}><WaIcon /></a>
+      <WaFab t={t} links={waLinks} />
       <a className="tel" href={company.telUrl} aria-label={t.call}><PhoneIcon /></a>
       <WheelFab lang={lang} t={t} />
     </div>

@@ -1,0 +1,21 @@
+# نسخة احتياطية أسبوعية (جداول + ملفات) تُحفظ كـ Artifact لمدة 30 يومًا. لتفعيلها أضيفي أسرار المستودع:
+# Settings > Secrets and variables > Actions: NEXT_PUBLIC_SUPABASE_URL و SUPABASE_SERVICE_ROLE_KEY
+# ملاحظة: الـ Artifacts في مستودع خاص مناسبة للنسخ المؤقتة؛ حمّلي نسخة شهرية إلى مكان خارجي أيضًا.
+name: weekly-backup
+on:
+  schedule: [{ cron: '0 3 * * 5' }]
+  workflow_dispatch:
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci --omit=dev
+      - run: node scripts/backup.mjs
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      - uses: actions/upload-artifact@v4
+        with: { name: alrayan-backup, path: backups/, retention-days: 30 }

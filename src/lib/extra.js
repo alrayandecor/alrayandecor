@@ -1,6 +1,7 @@
 // نصوص إضافية (ثنائية اللغة): الثقة، الأسئلة، الفيديو، العجلة، الصفحات القانونية.
 export const extra = {
   ar: {
+    ferr: { consent: 'يجب الموافقة على معالجة بياناتك لإرسال الطلب.', company: 'اكتب اسم الشركة.', contact: 'اكتب اسم مسؤول التواصل.', email: 'اكتب بريدًا إلكترونيًا صحيحًا.', project: 'اكتب اسم المشروع.', projectType: 'اختر نوع المشروع.', cooperation: 'اختر نوع التعاون.', scope: 'اكتب نطاق الأعمال المطلوب.' },
     stats: { years: 'عامًا من الخبرة', projects: 'مشروع منفذ', warranty: 'ضمان على التنفيذ', deadlines: 'التزام بالمواعيد' },
     materialsTitle: 'الخامات والمواد المعتمدة',
     faqTitle: 'الأسئلة الشائعة', faqLead: 'أجوبة سريعة عن أكثر ما يسأل عنه عملاؤنا.',
@@ -19,6 +20,7 @@ export const extra = {
     updated: 'آخر تحديث', legalNote: 'هذه الصفحة عامة الطابع وتُحدَّث دوريًا. للاستفسار تواصل معنا على الرقم الظاهر في الموقع.'
   },
   en: {
+    ferr: { consent: 'You must consent to the processing of your data to send the request.', company: 'Enter the company name.', contact: 'Enter the contact person name.', email: 'Enter a valid email address.', project: 'Enter the project name.', projectType: 'Choose the project type.', cooperation: 'Choose the cooperation type.', scope: 'Describe the required scope of work.' },
     stats: { years: 'years of experience', projects: 'projects completed', warranty: 'Warranty on workmanship', deadlines: 'Committed to deadlines' },
     materialsTitle: 'Approved Materials',
     faqTitle: 'Frequently Asked Questions', faqLead: 'Quick answers to what our clients ask most.',

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { otherService } from '../src/config/otherService.js';
 const services = JSON.parse(fs.readFileSync('src/config/services.data.json', 'utf8'));
 const plans = JSON.parse(fs.readFileSync('src/config/plans.data.json', 'utf8'));
+const read = (f) => fs.readFileSync('scripts/sql/' + f, 'utf8');
 const q = (s) => `$$${s}$$`;
 const arr = (a) => `ARRAY[${a.map(q).join(',')}]::text[]`;
 const all = [...services.map((s) => ({ ...s, is_other: false })), { ...otherService, is_other: true }];
@@ -34,7 +35,7 @@ language sql security definer stable set search_path = public as $fn$
   );
 $fn$;
 
--- ---------- 2) الجداول (تُنشأ إن لم توجد، وتُضاف الأعمدة الناقصة إن وجدت) ----------
+${read('roles.sql')}-- ---------- 2) الجداول (تُنشأ إن لم توجد، وتُضاف الأعمدة الناقصة إن وجدت) ----------
 create table if not exists public.services (
   id uuid primary key default gen_random_uuid(),
   slug text not null,
@@ -180,11 +181,11 @@ create table if not exists public.videos (
   created_at timestamptz not null default now()
 );
 
--- ---------- 3) المشغّلات (حماية الخدمات الأساسية، سجل التعديلات، وقت التحديث) ----------
+${read('tables_v4.sql')}-- ---------- 3) المشغّلات (حماية الخدمات الأساسية، سجل التعديلات، وقت التحديث) ----------
 create or replace function public.protect_services() returns trigger language plpgsql as $fn$
 begin
-  if auth.uid() is not null and (new.slug <> old.slug or new.sort_order <> old.sort_order) then
-    raise exception 'لا يمكن تغيير رابط الخدمة أو ترتيبها من لوحة التحكم';
+  if auth.uid() is not null and new.slug <> old.slug then
+    raise exception 'لا يمكن تغيير رابط (slug) الخدمة بعد إنشائها';
   end if;
   return new;
 end $fn$;
@@ -204,80 +205,7 @@ begin new.updated_at = now(); return new; end $fn$;
 drop trigger if exists trg_touch_projects on public.projects;
 create trigger trg_touch_projects before update on public.projects for each row execute function public.touch_updated_at();
 
--- ---------- 4) سياسات الأمان RLS ----------
--- نحذف أولًا كل السياسات القديمة على هذه الجداول (قد تكون سياسات «السماح للجميع» من محاولات سابقة) ثم نبني الصحيحة.
-do $$ declare r record; begin
-  for r in select policyname, tablename from pg_policies where schemaname = 'public'
-    and tablename in ('admins','services','projects','project_images','site_settings','quotes','quote_files','audit_log','testimonials','maintenance_plans','videos')
-  loop execute format('drop policy if exists %I on public.%I', r.policyname, r.tablename); end loop;
-end $$;
-
-alter table public.admins            enable row level security;
-alter table public.services          enable row level security;
-alter table public.projects          enable row level security;
-alter table public.project_images    enable row level security;
-alter table public.site_settings     enable row level security;
-alter table public.quotes            enable row level security;
-alter table public.quote_files       enable row level security;
-alter table public.audit_log         enable row level security;
-alter table public.testimonials      enable row level security;
-alter table public.maintenance_plans enable row level security;
-alter table public.videos            enable row level security;
-
--- المديرون: يقرأ المدير فقط. لا كتابة من المتصفح إطلاقًا (الإضافة تتم من SQL Editor).
-create policy admins_read on public.admins for select using (public.is_admin());
-
--- الخدمات: قراءة للجميع، تعديل للمدير فقط (لا إضافة ولا حذف من المتصفح).
-create policy services_read   on public.services for select using (true);
-create policy services_update on public.services for update using (public.is_admin()) with check (public.is_admin());
-
--- المشاريع والصور: الزائر يرى المنشور فقط، والمدير يدير كل شيء.
-create policy projects_read   on public.projects for select using (status = 'published' or public.is_admin());
-create policy projects_insert on public.projects for insert with check (public.is_admin());
-create policy projects_update on public.projects for update using (public.is_admin()) with check (public.is_admin());
-create policy projects_delete on public.projects for delete using (public.is_admin());
-create policy images_read  on public.project_images for select using (
-  public.is_admin() or exists (select 1 from public.projects p where p.id = project_id and p.status = 'published'));
-create policy images_write on public.project_images for all using (public.is_admin()) with check (public.is_admin());
-
--- إعدادات الموقع: قراءة للجميع، تعديل للمدير.
-create policy settings_read   on public.site_settings for select using (true);
-create policy settings_insert on public.site_settings for insert with check (public.is_admin());
-create policy settings_update on public.site_settings for update using (public.is_admin()) with check (public.is_admin());
-
--- طلبات العملاء ومرفقاتها: للمدير فقط. (الزائر يرسل عبر /api/quote بمفتاح الخادم، ولا يقرأ أحد غير المدير.)
-create policy quotes_admin      on public.quotes      for all using (public.is_admin()) with check (public.is_admin());
-create policy quote_files_admin on public.quote_files for all using (public.is_admin()) with check (public.is_admin());
-create policy audit_read on public.audit_log for select using (public.is_admin());
-
--- الآراء والباقات والفيديو: المنشور للجميع، والإدارة للمدير.
-create policy testimonials_read  on public.testimonials for select using (status = 'published' or public.is_admin());
-create policy testimonials_admin on public.testimonials for all using (public.is_admin()) with check (public.is_admin());
-create policy plans_read  on public.maintenance_plans for select using (published or public.is_admin());
-create policy plans_admin on public.maintenance_plans for all using (public.is_admin()) with check (public.is_admin());
-create policy videos_read  on public.videos for select using (status = 'published' or public.is_admin());
-create policy videos_admin on public.videos for all using (public.is_admin()) with check (public.is_admin());
-
--- ---------- 5) التخزين (Storage) ----------
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values
-  ('media', 'media', true, 10485760, array['image/jpeg','image/png','image/webp']),
-  ('quote-files', 'quote-files', false, 5242880, array['image/jpeg','image/png','image/webp','application/pdf'])
-on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
-
-do $$ declare r record; begin
-  for r in select policyname from pg_policies where schemaname = 'storage' and tablename = 'objects'
-    and (coalesce(qual,'') || ' ' || coalesce(with_check,'')) ~ '(media|quote-files)'
-  loop execute format('drop policy if exists %I on storage.objects', r.policyname); end loop;
-end $$;
-create policy rayan_media_read   on storage.objects for select using (bucket_id = 'media');
-create policy rayan_media_insert on storage.objects for insert with check (bucket_id = 'media' and public.is_admin());
-create policy rayan_media_update on storage.objects for update using (bucket_id = 'media' and public.is_admin());
-create policy rayan_media_delete on storage.objects for delete using (bucket_id = 'media' and public.is_admin());
-create policy rayan_quotefiles_read   on storage.objects for select using (bucket_id = 'quote-files' and public.is_admin());
-create policy rayan_quotefiles_delete on storage.objects for delete using (bucket_id = 'quote-files' and public.is_admin());
--- رفع مرفقات العملاء يتم من الخادم بمفتاح service_role (لا يحتاج سياسة)، ومجلد quote-files خاص بالكامل.
-
--- ---------- 6) الصلاحيات GRANT ----------
+${read('policies.sql')}-- ---------- 6) الصلاحيات GRANT ----------
 -- هذا ما يحل أخطاء permission denied for table ... : الأدوار تحتاج GRANT، والأمان الفعلي تضبطه سياسات RLS أعلاه.
 grant usage on schema public to anon, authenticated, service_role;
 grant all privileges on all tables    in schema public to anon, authenticated, service_role;
@@ -304,7 +232,7 @@ ${planValues}
 ) as v(sort_order, name_ar, name_en, audience_ar, audience_en, features_ar, features_en, highlight)
 where not exists (select 1 from public.maintenance_plans);
 
--- ---------- 8) تحديث ذاكرة واجهة API (يحل: Could not find the table ... in the schema cache) ----------
+${read('seed_v4.sql')}-- ---------- 8) تحديث ذاكرة واجهة API (يحل: Could not find the table ... in the schema cache) ----------
 notify pgrst, 'reload schema';
 
 -- ---------- 9) تحقق سريع (يظهر جدول بالنتائج بعد التشغيل) ----------

@@ -1,4 +1,5 @@
 import { extra } from './extra';
+import { extra2 } from './extra2';
 // كل نصوص الواجهة العامة بالعربية والإنجليزية.
 export const messages = {
   ar: {
@@ -18,7 +19,7 @@ export const messages = {
     steps: [
       { t: 'المعاينة', d: 'نزور موقعك، نأخذ المقاسات بدقة، ونستمع لفكرتك واحتياجك.' },
       { t: 'التصميم ثلاثي الأبعاد (3D)', d: 'نعرض لك تصميمًا واقعيًا لترى النتيجة قبل التنفيذ، ونعدّل عليه حتى يعجبك.' },
-      { t: 'التصنيع', d: 'نصنّع القطع بعناية وتفاصيل دقيقة وتشطيب متقن.' },
+      { t: 'التصنيع', d: 'ننسّق التصنيع مع ورش متخصصة ونتابعه وفق المخططات والمقاسات والمواصفات.' },
       { t: 'التركيب والتسليم', d: 'نركّب في موقعك ونسلّمك العمل جاهزًا وفق الاتفاق.' }
     ],
     galleryTitle: 'معرض أعمال الريان', all: 'جميع الأعمال',
@@ -82,7 +83,7 @@ export const messages = {
     steps: [
       { t: 'Site visit', d: 'We visit your site, take precise measurements and listen to your idea and needs.' },
       { t: '3D design', d: 'We show you a realistic design so you can see the result before execution, and refine it until you are happy.' },
-      { t: 'Manufacturing', d: 'We make each piece with care, precise detail and a clean finish.' },
+      { t: 'Manufacturing', d: 'We coordinate manufacturing with specialised workshops and follow it up per drawings, dimensions and specifications.' },
       { t: 'Installation & handover', d: 'We install at your site and hand over the finished work as agreed.' }
     ],
     galleryTitle: 'AL RAYAN Gallery', all: 'All work',
@@ -130,5 +131,5 @@ export const messages = {
     notFound: 'Page not found', loadError: 'Could not load projects right now. Please try again later.'
   }
 };
-for (const l of ['ar', 'en']) Object.assign(messages[l], extra[l]);
+for (const l of ['ar', 'en']) { Object.assign(messages[l], extra[l], extra2[l]); const fe = messages[l].ferr; Object.assign(messages[l].f, { errConsent: fe.consent, errCompany: fe.company, errContact: fe.contact, errEmail: fe.email, errProject: fe.project, errProjectType: fe.projectType, errCooperation: fe.cooperation, errScope: fe.scope }); }
 export const pick = (obj, base, lang) => (lang === 'en' ? obj[`${base}_en`] || obj[`${base}_ar`] : obj[`${base}_ar`] || obj[`${base}_en`]);
