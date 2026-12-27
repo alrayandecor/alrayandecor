@@ -1,5 +1,6 @@
 export const runtime = 'edge';
 
+import ServiceCards from '@/components/ServiceCards';
 import Link from 'next/link';
 import { company } from '@/config/company';
 import { getLang } from '@/lib/lang';
@@ -44,18 +45,7 @@ export default async function Home() {
     services: (
       <section key="services" id="services">
         <div className="wrap sechead"><Reveal><h2>{t.servicesTitle}</h2><p className="lead">{t.servicesLead}</p></Reveal></div>
-        {services.map((s, i) => {
-          const img = coverOf(s);
-          const media = (<div className="ph zoom" key="m">{img ? <img src={img} alt={en ? s.title_en : s.title_ar} loading="lazy" /> : <span className="badge">{t.illustrative}</span>}</div>);
-          const text = (<div key="t" className="stext"><h3>{en ? s.title_en : s.title_ar}</h3><p>{en ? s.summary_en : s.summary_ar}</p>
-            <ul>{(en ? s.items_en : s.items_ar).map((x) => <li key={x}>{x}</li>)}</ul>
-            <div className="links"><Link href={`/services/${s.slug}`}>{t.viewWorks}</Link><Link href={`/services/${s.slug}#quote`}>{t.requestQuote}</Link></div></div>);
-          return (
-            <Reveal as="article" key={s.slug} className="srow" id={`service-${s.slug}`}>
-              <Link href={`/services/${s.slug}`} className="rowlink" aria-label={en ? s.title_en : s.title_ar} />
-              <div className="wrap split">{i % 2 === 0 ? [media, text] : [text, media]}</div>
-            </Reveal>);
-        })}
+        <div className="wrap"><ServiceCards quoteLabel={t.requestQuote} closeLabel={t.close} items={services.map((s) => ({ id: s.slug, anchor: `service-${s.slug}`, title: en ? s.title_en : s.title_ar, img: coverOf(s), desc: en ? s.summary_en : s.summary_ar, list: en ? s.items_en : s.items_ar, quote: `/services/${s.slug}#quote`, more: { href: `/services/${s.slug}`, label: t.viewWorks } }))} /></div>
       </section>),
     projects: (
       <section key="projects" id="projects" className="section projband"><div className="wrap">
@@ -67,7 +57,7 @@ export default async function Home() {
       <section key="featured" id="gallery" className="section"><div className="wrap">
         <Reveal><h2>{t.galleryTitle}</h2></Reveal>
         {featured.length === 0 ? (<><p className="notice">{t.notice}</p><div className="grid">{Array.from({ length: 8 }, (_, i) => <div key={i} className="tile fake ph"><span className="badge">{t.illustrative}</span></div>)}</div></>)
-          : (<div className="grid">{featured.map((p) => (<Link key={p.id} href="/portfolio" className="tile" aria-label={en ? p.title_en || p.title_ar : p.title_ar}><img src={p.images[0].thumb} alt={(en ? p.images[0].alt_en || p.images[0].alt_ar : p.images[0].alt_ar) || p.title_ar} loading="lazy" /></Link>))}</div>)}
+          : <ServiceCards quoteLabel={t.requestQuote} closeLabel={t.close} items={featured.map((p) => ({ id: p.id, title: en ? p.title_en || p.title_ar : p.title_ar || p.title_en, img: p.images[0].thumb, desc: en ? p.desc_en || p.desc_ar : p.desc_ar || p.desc_en, quote: '/request#company' }))} />}
         <div className="acts2" style={{ marginTop: 22 }}><Link className="btn" href="/portfolio">{t.viewFullPortfolio}</Link></div>
       </div></section>),
     partners: (

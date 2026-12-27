@@ -1,13 +1,12 @@
 export const runtime = 'edge';
 
-import Link from 'next/link';
 import { getLang } from '@/lib/lang';
 import { messages } from '@/lib/messages';
 import { getServices, getPublishedProjects } from '@/lib/data';
 import { seo } from '@/lib/seo';
 import PageHero from '@/components/PageHero';
 import CtaBand from '@/components/CtaBand';
-import Reveal from '@/components/Reveal';
+import ServiceCards from '@/components/ServiceCards';
 
 export const dynamic = 'force-dynamic';
 export async function generateMetadata() { return seo('services', getLang(), '/services'); }
@@ -20,14 +19,7 @@ export default async function Services() {
     <>
       <PageHero title={t.navx.services} lead={t.pg.servicesLead} />
       <section className="section">
-        <div className="wrap svcgrid">
-          {services.map((s, i) => (
-            <Reveal as="article" key={s.slug} className="svccard" delay={(i % 3) * 90}>
-              <Link href={`/services/${s.slug}`} className="svcimg">{cover(s) ? <img src={cover(s)} alt={en ? s.title_en : s.title_ar} loading="lazy" /> : <span className="badge">{t.illustrative}</span>}</Link>
-              <div className="svcbody"><h3><Link href={`/services/${s.slug}`}>{en ? s.title_en : s.title_ar}</Link></h3><p>{en ? s.summary_en : s.summary_ar}</p>
-                <Link className="more" href={`/services/${s.slug}`}>{t.pg.serviceMore} ›</Link></div>
-            </Reveal>))}
-        </div>
+        <div className="wrap"><ServiceCards quoteLabel={t.requestQuote} closeLabel={t.close} items={services.map((s) => ({ id: s.slug, title: en ? s.title_en : s.title_ar, img: cover(s), desc: en ? s.summary_en : s.summary_ar, list: en ? s.items_en : s.items_ar, quote: `/services/${s.slug}#quote`, more: { href: `/services/${s.slug}`, label: t.pg.serviceMore || t.viewWorks } }))} /></div>
       </section>
       <CtaBand t={t} />
     </>
