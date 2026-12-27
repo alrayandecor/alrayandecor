@@ -450,3 +450,127 @@ html[data-theme="dark"] .successcard{background:linear-gradient(180deg,#173323,#
 /* عجلة الحظ: 240–320px في منتصف النافذة */
 .wheelbox{width:min(440px,100%)}
 .wheelwrap{width:clamp(240px,100%,320px);margin-inline:auto}
+/* === تحسينات الموبايل الفخمة للريان ديكور === */
+@media (max-width: 900px) {
+  /* 1. إظهار زر الـ 3 خطوط وإخفاء شريط الروابط الطويل */
+  .header .burger {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    flex: none !important;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    border: 1px solid var(--sand, #d4c4a8);
+    background: var(--card, #fff);
+    color: var(--head, #2b1d0e);
+    cursor: pointer;
+    z-index: 1001;
+  }
+
+  /* القائمة المنسدلة عند الضغط على الـ 3 خطوط */
+  .header .nav {
+    display: none;
+  }
+  .header .nav.open {
+    display: flex !important;
+    flex-direction: column;
+    position: fixed;
+    top: 72px;
+    inset-inline: 16px;
+    background: var(--card, #1e1812);
+    border: 1px solid var(--gold, #b8860b);
+    border-radius: 16px;
+    padding: 16px;
+    gap: 8px;
+    max-height: 78vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    z-index: 1000;
+  }
+  .header .nav.open a {
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 16px;
+    border-bottom: 1px solid rgba(184, 134, 11, 0.15);
+  }
+  .header .nav.open .moredd {
+    display: none; /* إخفاء زر المزيد لأن كل الأقسام الـ 12 ظاهرة بالفعل */
+  }
+  .header .nav.open .moreonly {
+    display: block !important;
+  }
+/* 2. إجبار ترتيب الخدمات جنب بعض (Zig-Zag) على كل مقاسات الموبايل */
+  html body .srow {
+    padding: 14px 0 !important;
+  }
+  html body .srow .wrap.split,
+  html body .srow .split {
+    display: grid !important;
+    grid-template-columns: 42% 58% !important;
+    grid-auto-flow: dense !important;
+    align-items: center !important;
+    gap: 10px !important;
+    background: var(--card, rgba(255,255,255,0.03)) !important;
+    border: 1px solid rgba(184, 134, 11, 0.25) !important;
+    border-radius: 14px !important;
+    padding: 10px !important;
+  }
+  /* الصف الزوجي (العكس): النص يمين والصورة شمال */
+  html body .srow:nth-of-type(even) .wrap.split,
+  html body .srow:nth-of-type(even) .split {
+    grid-template-columns: 58% 42% !important;
+  }
+  html body .srow .split .ph {
+    order: unset !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    aspect-ratio: 1 / 1 !important;
+    border-radius: 10px !important;
+    overflow: hidden !important;
+  }
+  html body .srow .split .stext {
+    order: unset !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  html body .srow .stext h3 {
+    font-size: 15px !important;
+    margin-bottom: 4px !important;
+    line-height: 1.3 !important;
+  }
+  html body .srow .stext p {
+    font-size: 11.5px !important;
+    line-height: 1.4 !important;
+    margin-bottom: 4px !important;
+  }
+  html body .srow .stext ul {
+    font-size: 10.5px !important;
+    padding-inline-start: 14px !important;
+    margin-bottom: 6px !important;
+    line-height: 1.35 !important;
+  }
+  html body .srow .stext .links {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    font-size: 10.5px !important;
+  }
+  /* 3. تظبيط شريط الأرقام والواجهة الرئيسية */
+  .stats {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
+  }
+  .herogrid {
+    grid-template-columns: 1fr !important;
+    text-align: center;
+  }
+  .herologo {
+    max-width: 180px !important;
+    margin: 0 auto 16px !important;
+    order: -1;
+  }
+  .hero .row {
+    justify-content: center;
+  }
+}
