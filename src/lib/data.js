@@ -1,3 +1,4 @@
+import { company } from '@/config/company';
 import servicesDefault from '@/config/services.data.json';
 import plansDefault from '@/config/plans.data.json';
 import { CONTENT, HOME_SECTIONS } from '@/config/content';
@@ -29,12 +30,12 @@ export async function getServices() {
 }
 
 export async function getSettings() {
-  const empty = { hero: null, about: null, email: '', social: {}, texts: {} };
+  const empty = { hero: null, about: null, email: '', social: { tiktok: company.social.tiktok }, texts: {} };
   if (!hasSupabase) return empty;
   try {
     const { data } = await server().from('site_settings').select('*').eq('id', 1).maybeSingle();
     if (!data) return empty;
-    return { hero: publicUrl(data.hero_image_path), about: publicUrl(data.about_image_path), email: data.email || '', social: data.social || {}, texts: data.texts || {} };
+    return { hero: publicUrl(data.hero_image_path), about: publicUrl(data.about_image_path), email: data.email || '', social: { tiktok: company.social.tiktok, ...Object.fromEntries(Object.entries(data.social || {}).filter(([, v]) => v)) }, texts: data.texts || {} };
   } catch { return empty; }
 }
 

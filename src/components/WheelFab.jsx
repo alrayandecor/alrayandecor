@@ -1,5 +1,6 @@
 'use client';
 
+import { createPortal } from 'react-dom';
 import { useEffect, useState } from 'react';
 import { SLOTS, STORAGE, pickSlot, makeCode, canSpin, todayKey, finalRotation, readPrize, savePrize } from '@/lib/wheel';
 
@@ -17,7 +18,7 @@ export default function WheelFab({ lang, t }) {
   const [prize, setPrize] = useState(null);
   const [landed, setLanded] = useState(null); // رقم الشريحة بعد انتهاء الدوران
   const [copied, setCopied] = useState(false);
-  const dur = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 700 : 5200;
+  const dur = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 700 : 4000;
 
   const refresh = () => { try { setUsed(!canSpin(localStorage.getItem(STORAGE.last))); } catch {} setPrize(readPrize()); };
   useEffect(() => { if (open) { refresh(); setLanded(null); } }, [open]);
@@ -44,7 +45,8 @@ export default function WheelFab({ lang, t }) {
       <button type="button" className="wheelfab" onClick={() => setOpen(true)} aria-label={w.fab} title={w.fab}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="1.4" /><circle cx="12" cy="12" r="2.6" fill="currentColor" /></svg>
       </button>
-      {open && (
+      {/* النافذة خارج حاوية الأزرار العائمة حتى لا ترث مقاس أيقوناتها */}
+      {open && createPortal((
         <div className="wheelov" role="dialog" aria-modal="true" aria-label={w.title} onClick={() => !spinning && setOpen(false)}>
           <div className="wheelbox" onClick={(e) => e.stopPropagation()}>
             <button className="wclose" onClick={() => setOpen(false)} aria-label={w.close} disabled={spinning}>×</button>
@@ -52,7 +54,7 @@ export default function WheelFab({ lang, t }) {
             <p className="wlead">{w.lead}</p>
             <div className="wheelwrap">
               <svg viewBox="0 0 300 300" className="wheelsvg" role="img" aria-label={w.title}>
-                <g style={{ transform: `rotate(${rot}deg)`, transformOrigin: '150px 150px', transition: spinning ? `transform ${dur}ms cubic-bezier(.12,.72,.1,1)` : 'none' }}>
+                <g style={{ transform: `rotate(${rot}deg)`, transformOrigin: '150px 150px', transition: spinning ? `transform ${dur}ms cubic-bezier(.25,.6,.25,1)` : 'none' }}>
                   <circle cx="150" cy="150" r="146" fill="#2E1B0E" />
                   {SLOTS.map((s, i) => {
                     const [big, small] = en ? s.en : s.ar;
@@ -73,7 +75,7 @@ export default function WheelFab({ lang, t }) {
                 </g>
                 <circle cx="150" cy="150" r="54" fill="#FBF6EC" stroke="#B8892F" strokeWidth="5" />
                 <image href="/logo.png" x="106" y="106" width="88" height="88" preserveAspectRatio="xMidYMid meet" />
-                <polygon points="126,0 174,0 150,36" fill="#B8892F" stroke="#2E1B0E" strokeWidth="2.5" strokeLinejoin="round" />
+                <polygon points="134,0 166,0 150,24" fill="#B8892F" stroke="#2E1B0E" strokeWidth="2.5" strokeLinejoin="round" />
               </svg>
             </div>
             <div aria-live="polite">
@@ -93,7 +95,7 @@ export default function WheelFab({ lang, t }) {
             <small className="wterms">{w.terms}</small>
           </div>
         </div>
-      )}
+      ), document.body)}
     </>
   );
 }

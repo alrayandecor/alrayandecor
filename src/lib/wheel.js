@@ -29,9 +29,9 @@ export const todayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMo
 export const canSpin = (lastKey, now = new Date()) => lastKey !== todayKey(now);
 // الشريحة i مركزها عند الزاوية i*60 (الشريحة 0 تكون في أعلى العجلة، تحت المؤشر، عند البداية)
 export const slotCenter = (i) => i * 60;
-// زاوية الدوران النهائية (للأمام دائمًا، 5 لفّات كاملة على الأقل) بحيث يقف مؤشر الأعلى عند مركز الشريحة المختارة.
+// زاوية الدوران النهائية (للأمام دائمًا، 3 لفّات كاملة على الأقل) بحيث يقف مؤشر الأعلى عند مركز الشريحة المختارة.
 export function finalRotation(prev, i, jitter = 0) {
-  const base = Math.ceil(prev / 360) * 360 + 360 * 5;
+  const base = Math.ceil(prev / 360) * 360 + 360 * 3;
   return base + (360 - slotCenter(i)) + jitter;
 }
 // أي شريحة تقع تحت المؤشر عند زاوية دوران معيّنة (للتحقق في الاختبار)

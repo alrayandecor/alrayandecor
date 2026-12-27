@@ -316,7 +316,9 @@ html[dir="rtl"] .vtri::before{border-width:11px 18px 11px 0;border-color:transpa
 .wclose{position:absolute;top:8px;inset-inline-end:10px;width:38px;height:38px;border:0;border-radius:50%;background:rgba(0,0,0,.08);color:var(--head);font-size:24px;cursor:pointer}
 .wheelwrap{width:min(560px,100%,max(360px,calc(100vh - 260px)));margin:10px auto 6px}
 @media (max-width:640px){.wheelov{padding:8px}.wheelwrap{width:min(440px,100%)}.wheelbox{padding:22px 8px 16px}}
-.wheelsvg{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 20px rgba(0,0,0,.35))}
+.wheelsvg{width:100%;height:auto;display:block;border-radius:50%;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+/* تتغلّب على «.float svg» (مقاس أيقونات الأزرار العائمة) حتى لا تنكمش العجلة */
+.float .wheelsvg{width:100%;height:auto}
 .wspin{width:100%;margin-top:6px;font-size:18px;min-height:54px}
 .wres{margin-top:8px;padding:12px;border-radius:8px;background:var(--card);border:1px solid var(--sand)}
 .wres.win{border-color:var(--gold);background:linear-gradient(180deg,var(--card),var(--cream))}
@@ -441,3 +443,10 @@ html[data-theme="dark"] .successcard{background:linear-gradient(180deg,#173323,#
 .vidfile{width:100%;max-height:420px;border-radius:var(--radius);background:#000;margin:10px 0}.tallbox{aspect-ratio:9/15!important;max-height:520px;max-width:320px}
 .vbox{margin:10px 0}
 .info p{margin:.3em 0}
+
+/* الشاشات الضيقة: اسم الشركة يلتف لسطرين بدل أن يركب عليه زر القائمة */
+@media (max-width:430px){.header .wrap{gap:8px}.header .brand{flex:1 1 0;gap:8px}.header .brand b{white-space:normal;font-size:14px}.header .burger{flex:none}}
+
+/* عجلة الحظ: 240–320px في منتصف النافذة */
+.wheelbox{width:min(440px,100%)}
+.wheelwrap{width:clamp(240px,100%,320px);margin-inline:auto}

@@ -11,8 +11,8 @@ export const company = {
   country: { ar: 'المملكة العربية السعودية', en: 'Saudi Arabia' },
   yearsExperience: 15,
   logoPath: '/logo.png',
-  social: { instagram: '', facebook: '', tiktok: '', snapchat: '', x: '' },
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
+  social: { instagram: '', facebook: '', tiktok: 'https://www.tiktok.com/@alrayan_decor', snapchat: '', x: '' },
+  siteUrl: /localhost|^$/.test(process.env.NEXT_PUBLIC_SITE_URL || '') ? 'https://alrayandecor.pages.dev' : process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, ''),
   seo: {
     ar: {
       title: 'الريان للأثاث والديكور | تفصيل أثاث ومطابخ وغرف نوم ونجارة في المدينة المنورة',
