@@ -8,7 +8,7 @@ import { supabase, hasSupabase } from '@/lib/supabase';
 import { AdminCtx, canOpen } from '@/lib/adminCtx';
 
 const nav = [['/admin', 'الرئيسية'], ['/admin/quotes', 'الطلبات وCRM'], ['/admin/projects/edit', 'إضافة عمل'], ['/admin/projects', 'معرض الأعمال'], ['/admin/partners', 'الشركاء والمشاريع'],
-  ['/admin/services', 'الخدمات'], ['/admin/pages', 'الصفحات والنصوص'], ['/admin/files', 'الملفات'], ['/admin/media', 'الصور'], ['/admin/content', 'آراء/باقات/فيديو'],
+  ['/admin/services', 'الخدمات'], ['/admin/pages', 'الصفحات والنصوص'], ['/admin/files', 'الملفات'], ['/admin/media', 'الصور'], ['/admin/content', 'إدارة المحتوى'],
   ['/admin/settings', 'إعدادات الشركة'], ['/admin/users', 'المستخدمون'], ['/admin/backup', 'النسخ الاحتياطي']];
 const KEYS = ['user_id', 'id', 'uid', 'user', 'auth_id', 'email', 'user_email', 'mail'];
 const ROLE_LABEL = { owner: 'مالك', editor: 'محرر', sales: 'مبيعات' };

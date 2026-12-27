@@ -3,13 +3,25 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { parseVideoUrl } from '@/lib/video';
+import SingleImage from '@/components/SingleImage';
 
 // إدارة آراء العملاء (حقيقية فقط) وباقات الصيانة والضمان.
 export default function Content() {
   const [vids, setVids] = useState([]); const [nv, setNv] = useState({ url: '', title_ar: '', title_en: '' });
   const [tes, setTes] = useState([]); const [plans, setPlans] = useState([]); const [msg, setMsg] = useState(null);
   const [nw, setNw] = useState({ name: '', subtitle_ar: '', subtitle_en: '', text_ar: '', text_en: '' });
+  const [about, setAbout] = useState(undefined); // undefined = لم تُحمَّل بعد
+  // نرمي الخطأ عند فشل الحفظ حتى لا تُحذف الصورة القديمة من التخزين
+  const saveAbout = async (path) => {
+    const { data, error } = await supabase.from('site_settings').update({ about_image_path: path }).eq('id', 1).select('id');
+    if (error) throw error;
+    if (!data?.length) throw new Error('لم يُحفظ التغيير. تأكدي من صلاحيتك ومن تشغيل supabase/fix-all.sql.');
+    setAbout(path);
+    setMsg({ t: path ? 'تم حفظ صورة «من نحن»، وستظهر في الموقع خلال نحو 30 ثانية.' : 'تم حذف صورة «من نحن».' });
+  };
   const load = async () => {
+    const s = await supabase.from('site_settings').select('about_image_path').eq('id', 1).maybeSingle();
+    if (!s.error) setAbout(s.data?.about_image_path || null);
     const a = await supabase.from('testimonials').select('*').order('created_at', { ascending: false });
     const b = await supabase.from('maintenance_plans').select('*').order('sort_order');
     if (a.error || b.error) setMsg({ bad: true, t: 'تعذّر التحميل: ' + (a.error?.message || b.error?.message) + ' (هل شغّلتِ supabase/migration-002.sql؟)' });
@@ -49,8 +61,14 @@ export default function Content() {
 
   return (
     <>
-      <h2>الآراء والباقات</h2>
+      <h2>إدارة المحتوى</h2>
       {msg && <div className={`msg ${msg.bad ? 'bad' : 'ok'}`}>{msg.t}</div>}
+
+      <div className="card">
+        <h3>صورة قسم «من نحن»</h3>
+        <p><small>تظهر أسفل قسم «من نحن» في الصفحة الرئيسية. يُفضَّل صورة أفقية، وقد تُقص أطرافها لتناسب الشاشة.</small></p>
+        {about === undefined ? <p>جارٍ التحميل…</p> : <SingleImage path={about} folder="site" onChange={saveAbout} emptyText="لا توجد صورة (المساحة مخفية في الموقع)." confirmText="حذف صورة «من نحن» نهائيًا؟" />}
+      </div>
 
       <div className="card">
         <h3>معرض الفيديوهات</h3>

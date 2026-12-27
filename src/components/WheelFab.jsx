@@ -56,13 +56,15 @@ export default function WheelFab({ lang, t }) {
                   <circle cx="150" cy="150" r="146" fill="#2E1B0E" />
                   {SLOTS.map((s, i) => {
                     const [big, small] = en ? s.en : s.ar;
+                    // خانة «جرّب غدًا» تُقرأ من أعلى لأسفل، أما خانات الخصم فيظهر الوصف أعلى الرقم
+                    const [top, bottom] = s.kind ? [small, big] : [big, small];
                     return (
                       <g key={s.id}>
                         <path d={slicePath(i)} fill={COLORS[i][0]} stroke="#F6EAD0" strokeWidth="2.5" />
                         {/* النص أفقي ومنتصب عند أعلى الشريحة: الرقم كبير في الوسط والوصف أسفله بخط واضح */}
                         <g transform={`rotate(${i * 60} 150 150)`} fill={COLORS[i][1]} textAnchor="middle" style={{ fontFamily: 'Cairo, "IBM Plex Sans Arabic", sans-serif', fontWeight: 800 }}>
-                          <text x="150" y="44" fontSize={small.length > 9 ? 15 : 17}>{small}</text>
-                          <text x="150" y="76" fontSize={big.length > 3 ? 27 : 33}>{big}</text>
+                          <text x="150" y="44" fontSize={top.length > 9 ? (en ? 13.5 : 17) : 22}>{top}</text>
+                          <text x="150" y="80" fontSize={bottom.length > 6 ? 17 : bottom.length > 3 ? 31 : 37}>{bottom}</text>
                         </g>
                       </g>
                     );

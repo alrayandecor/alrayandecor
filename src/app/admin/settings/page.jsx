@@ -12,7 +12,7 @@ export default function Settings() {
   const setT = (k) => (e) => setS({ ...s, texts: { ...s.texts, [k]: e.target.value } });
   const setSoc = (k) => (e) => setS({ ...s, social: { ...s.social, [k]: e.target.value } });
   const save = async () => {
-    const { error } = await supabase.from('site_settings').update({ hero_image_path: s.hero_image_path, about_image_path: s.about_image_path, email: s.email, social: s.social, texts: s.texts }).eq('id', 1);
+    const { error } = await supabase.from('site_settings').update({ hero_image_path: s.hero_image_path, email: s.email, social: s.social, texts: s.texts }).eq('id', 1);
     setMsg(error ? { bad: true, t: 'فشل الحفظ: ' + error.message } : { t: 'تم حفظ الإعدادات، وستظهر في الموقع خلال نحو 30 ثانية.' });
   };
   const img = (k) => async (np) => { setS((x) => ({ ...x, [k]: np })); await supabase.from('site_settings').update({ [k]: np }).eq('id', 1); };
@@ -36,7 +36,6 @@ export default function Settings() {
         </div>
       </div>
       <div className="card"><h3>صورة الواجهة الرئيسية</h3><SingleImage path={s.hero_image_path} folder="site" onChange={img('hero_image_path')} /></div>
-      <div className="card"><h3>صورة قسم «من نحن»</h3><SingleImage path={s.about_image_path} folder="site" onChange={img('about_image_path')} /></div>
       <div className="card">
         <h3>النصوص التعريفية (اتركيها فارغة لاستخدام النص الأصلي)</h3>
         <div className="cols">

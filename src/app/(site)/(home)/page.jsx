@@ -35,11 +35,11 @@ export default async function Home() {
         {materials.length > 0 && <Reveal className="materials"><h2>{t.materialsTitle}</h2><ul>{materials.map((m) => <li key={m}>{m}</li>)}</ul></Reveal>}
       </div></section>),
     intro: (
-      <section key="intro" id="about" className="section about"><div className="wrap split">
+      <section key="intro" id="about" className="section about"><div className="wrap">
         <Reveal><span className="kicker">{company.yearsExperience}+</span><h2>{c('home.intro.title', lang)}</h2>
           <ul className="checks light">{c.lines('home.intro.points', lang).map((x) => <li key={x}>{x}</li>)}</ul>
           <Link className="btn ghost" href="/about">{t.learnMore}</Link></Reveal>
-        <Reveal className="ph" delay={120}>{settings.about ? <img src={settings.about} alt={t.navx.about} loading="lazy" /> : <span className="badge">{t.illustrative}</span>}</Reveal>
+        {settings.about && <Reveal className="aboutshot" delay={120}><img src={settings.about} alt={t.navx.about} loading="lazy" /></Reveal>}
       </div></section>),
     services: (
       <section key="services" id="services">
